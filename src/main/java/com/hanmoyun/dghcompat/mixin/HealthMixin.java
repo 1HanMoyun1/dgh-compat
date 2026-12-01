@@ -22,6 +22,12 @@ public abstract class HealthMixin implements com.hanmoyun.dghcompat.HealthOwner 
 
     @Inject(method = "update", at = @At("HEAD"), cancellable = true)
     private void dghcyber$bind(LivingEntity entity, CallbackInfoReturnable<HealthCapability> cir) {
+        dghcompat$bindOwner(entity);
+        if (com.hanmoyun.dghcompat.corpse.Corpses.isCorpse(entity)) cir.setReturnValue((HealthCapability) (Object) this);
+    }
+
+    @Override
+    public void dghcompat$bindOwner(LivingEntity entity) {
         dghcyber$owner = entity;
         var capability = (HealthCapability) (Object) this;
         for (var part : com.lastimp.dgh.common.enums.BodyComponents.VISIBLE_BODIES)
@@ -32,7 +38,6 @@ public abstract class HealthMixin implements com.hanmoyun.dghcompat.HealthOwner 
             com.hanmoyun.dghcompat.corpse.SealedBodyBags.bind(health);
             for (var part : com.lastimp.dgh.common.enums.BodyComponents.values())
                 ((CorpseDisplayAccess) health.getComponent(part)).dghcompat$display(health);
-            cir.setReturnValue((HealthCapability) (Object) this);
             return;
         }
         CompatBridge.bind((HealthCapability) (Object) this, entity);

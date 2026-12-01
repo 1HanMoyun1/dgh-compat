@@ -62,5 +62,6 @@ public final class CorpseRenderer
         event.registerEntityRenderer(
                 Corpses.LOOT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(Corpses.TYPE.get(), CorpseRenderer::new);
+        event.registerEntityRenderer(Corpses.PACKED_CLONE.get(), PackedCloneRenderer::new);
     }
 }

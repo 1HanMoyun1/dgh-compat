@@ -40,7 +40,7 @@ public final class StasisBagRenderer {
         model.leftPants.visible = model.rightPants.visible = false;
     }
 
-    private static ResourceLocation texture(boolean dead) {
+    static ResourceLocation texture(boolean dead) {
         if (dead ? deadTexture != null : texture != null) return dead ? deadTexture : texture;
         // A deterministic Steve UV skin: sealed hood, opaque visor and teal straps.
         NativeImage image = new NativeImage(64, 64, false);

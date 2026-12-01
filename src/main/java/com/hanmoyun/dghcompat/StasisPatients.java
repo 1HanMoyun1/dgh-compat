@@ -1,5 +1,6 @@
 package com.hanmoyun.dghcompat;
 
+import com.hanmoyun.dghcompat.integration.PackedCloneEntity;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entity.StretcherEntity;
 import com.lastimp.dgh.common.entry.register.ModItems;
@@ -25,6 +26,7 @@ public final class StasisPatients {
     private StasisPatients() {}
 
     public static boolean wrapped(Entity entity) {
+        if (entity instanceof PackedCloneEntity) return true;
         if (!(entity instanceof LivingEntity living)) return false;
         if (entity.level().isClientSide()) return entity.getPersistentData().getBoolean(WRAPPED);
         return HealthCapability.getAndApply(living, HealthCapability::isFrozen, false);
@@ -129,13 +131,6 @@ public final class StasisPatients {
         if (entity.getPersistentData().getBoolean(WRAPPED)) StasisGeometry.refreshBounds(entity);
         var resolved = com.hanmoyun.dghcompat.corpse.NativePatients.resolve(event.getEntity());
         if (!(resolved instanceof LivingEntity patient) || patient.level().isClientSide()) return;
-        if (com.hanmoyun.dghcompat.corpse.NativePatients.actual(patient) != patient)
-            HealthCapability.getAndApply(
-                    patient,
-                    h -> {
-                        h.update(patient);
-                        h.SYNIfDirty(patient);
-                    });
         boolean down = down(patient);
         if (!down
                 && patient.getPersistentData().getBoolean("dghcompat:down_visual")
@@ -188,6 +183,8 @@ public final class StasisPatients {
                         ? living
                         : target instanceof StretcherEntity carrier ? carrier.getPatient() : null;
         if (patient == null) return false;
+        if (patient instanceof PackedCloneEntity clone)
+            return clone.collect(player, event.getHand());
         if (CaseBook.snapshot(event, patient)) return true;
         boolean wrapRequest =
                 !wrapped(patient)

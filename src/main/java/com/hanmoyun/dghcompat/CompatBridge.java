@@ -62,7 +62,7 @@ public final class CompatBridge {
         HealthCapability.getAndApply(
                 player,
                 health -> {
-                    health.update(player);
+                    // Physiology and equipment advance on DGH's normal server tick.
                     health.updateIfDirty(Boolean.TRUE, Boolean.FALSE);
                     health.SYNIfDirty(player);
                 });

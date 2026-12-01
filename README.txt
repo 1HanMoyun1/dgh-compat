@@ -1,49 +1,19 @@
-DGH Integrations 2.4.33 — 尸体心电图
+DGH Integrations 2.4.56
+Minecraft 1.21.1 · NeoForge 21.1.230 · Java 21
 
-工作目录：D:\Desktop\HanMoyun\project\dgh-bridge-rebuild
-仅修改兼容桥。构建：Java 21、Minecraft 1.21.1、NeoForge 21.1.230。
-运行 build-local.cmd 执行 clean assemble sourceBundle，不启动游戏、服务器或冒烟测试。
+构建与验证
+在工程目录运行 build-local.cmd。脚本离线编译、生成模组和源码包，并执行 verifyBridge。模组输出在 build/libs，源码包输出在 build/distributions。静态检查不会启动游戏。
+编译依赖及默认路径见 build.gradle 的 verifyLocalDependencies。源码包不含第三方 JAR。可用 -PdghJar 和 -PpointBlankJar 指定已有 JAR。默认 DGH 编译依赖为 1.3.3.15，本次另行核对了 1.3.3.20 的本体源码。
 
-操作
-- 默认 F（Minecraft 控制设置内“DGH 兼容桥”可改键）。
-- 对准尸体/尸袋按 F：查看遗物；正抱着尸袋时也可以按 F。
-- 普通右键未装袋、未上担架的存活倒地伤员，打开 DGH 治疗。尸体的健康界面显示平线，关闭心电监护声。
-- 空手潜行右键可用 Carry On 抱起未装袋的倒地伤员。
-- 活体装袋后仍在床上拆袋。尸体封袋后可直接进行床上手术。
-- F 查看遗物。桥的长按强起和相应配置已删除。
+配置与健康更新
+DGH 1.3.3.20 自行注册 Cloth 配置页。兼容桥提供缺少的英文配置文字。需要该界面时安装 Cloth Config。
+义体手术完成后由 CompatBridge.afterSurgery 标记并同步 DGH 数据。身体和医疗设备按 DGH 的服务端 tick 推进。尸体由 CorpseLifecycleMixin 绑定死亡病历和显示数据。
 
-尸体与遗物
-- 装有 Player Corpses 0.2.3-BETA 时，玩家使用其原生尸体和原生遗物容器，桥附加死亡时的 DGH 数据，不另生成可见尸体。
-- Player Corpses 不提供动物/村民尸体，这些生物及未安装该扩展的玩家使用桥的独立无 AI 尸体；已去掉 Zombie 继承。
-- DGH 要求 LivingEntity 参数，原生尸体使用一个不加入世界、不独立保存的内存数据视图适配。真正的世界实体、位置、UUID、物品容器仍是原生尸体，交互无需找隐藏僵尸。
-- DGH 健康快照随 Player Corpses 的 PendingCorpse 保存、加载、复制、实体化，避免玩家重生改变尸体病情。
-- 后备尸体接收正常死亡掉落和经验；超过 54 格的物品继续留作地面掉落，keepInventory 不会复制物品。
-- Carry On 搬运保存实际尸体及其容器；携带期间查看遗物会回写同一份携带数据，放下前关闭并提交菜单。
-- 未合并旧版世界中已经存在的两具尸体，避免误删不同死亡记录或遗物。
+停滞袋与搬运
+安装 NeoSync 时，手持停滞袋右键有完整克隆体的构造舱或储存舱可装袋。手持装袋克隆体右键地面顶面可放置，空手普通右键可收回整袋，手持整袋右键空舱可放回。地面的克隆体沿用绿色加号的封袋模型，袋内保存 NeoSync 原有克隆体数据。
+安装 Carry On 时，空手潜行可搬运已装袋的对象。装袋尸体转移到手术床后，再次交互可手术；活体伤员先拆袋再治疗。
+医疗尸体由 surgical_corpse 实体保存独立病历。安装 Ragdollified 和 Zarith 时，倒地实体可跟随原生物理姿态。
 
-物理处理
-- 服务端通过 Ragdollified 1.2.2 registerLive 登记倒地身体，使用原生选举/串流同步；客户端不再独立生成另一份活体布娃娃。
-- 原生物继续持有 DGH 数据，位置和受击包围盒跟随已确认的物理躯干/肢体姿态；不生成隐藏替代生物。
-- 客户端和服务端都需要安装 Ragdollified 1.2.2 与 Zarith 0.3.0 才启用该路径，单人游戏仍放在同一 mods 目录。
-- 陆地倒地不再直接套用 DGH 90 度横躺旋转/强制游泳初始姿态，改由物理身体从直立姿态倒下。尚无有效物理姿态时保留原模型，超时恢复普通倒地显示。
-- 普通移动不再把原生物与布娃娃分离，击退/推挤转交物理身体；玩家移动包不能覆盖物理位置。
-- 后备尸体接管时清理原实体遗留物理体；Player Corpses 玩家不再另起第二具桥尸体。
-- 封袋/承载时关闭原生尸体的自由推挤与交接物理，避免袋模型与自由身体同时显示。
-- DGH 简单命中的伤害在有可用射线时优先匹配服务端旋转肢体箱，原版实体搜索仍靠整体包围盒。
-
-依赖
-本工程 libs 需要 DGH、Cloth、Carry On、Cinematic 及编译用 Ragdollified 1.2.2 / Player Corpses 0.2.3-BETA JAR。
-运行时布娃娃系列仍为可选，不内嵌第三方文件。源码包不打包依赖，另处解压时复制活动工程 libs。
-保留原 mod ID、旧 surgical_corpse 注册 ID，避免旧尸体因改名直接丢失。
-
-验证边界
-这次只做编译打包和源码/目标接口核对，未运行游戏、服务器或冒烟测试。
-原生尸体、Carry On、物品菜单、物理退场及联机交互均需用户实测。
-旧版完整义体器官生理功能的接口缺口不在此版补齐。
-
-
-2.4.29：尸体封袋后永久保持封袋，医疗设备槽也锁定尸袋；活体才可拆袋。转床只放置，之后再次交互才打开手术。倒地活体只在物理快照就绪后隐藏原模型，未就绪时保留原模型。详见 CHANGELOG-2.4.29.txt。
-
-
-
-
+维护入口
+CompatMod 注册事件和可选集成。HealthMixin 绑定 DGH 病历，CompatBridge 与 LimbBridge 对接义体数据。NeoSyncBags 和 PackedCloneEntity 管理克隆体从舱室、物品到地面实体的转换。布娃娃服务端逻辑在 integration/NativeRagdollBodies，客户端逻辑在 client/NativeRagdollClient。
+历版变更见 CHANGELOG 文件。游戏内渲染、多人交互和搬运手感需在实际模组组合中验证。

@@ -23,8 +23,7 @@ abstract class CorpseLifecycleMixin {
         HealthCapability.getAndApply(
                 entity,
                 h -> {
-                    h.update(entity); // Binds owner through the bridge; no physiological update for
-                    // corpses.
+                    ((com.hanmoyun.dghcompat.HealthOwner) h).dghcompat$bindOwner(entity);
                     h.SYNIfDirty(entity);
                 });
         ci.cancel();

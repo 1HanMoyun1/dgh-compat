@@ -142,6 +142,17 @@ public final class BridgeChecks {
     }
 
     private static void targets() throws Exception {
+        String bridge = "com/hanmoyun/dghcompat/";
+        String health = "com/lastimp/dgh/common/capability/HealthCapability";
+        for (String owner : List.of("CompatBridge", "StasisPatients", "mixin/CorpseLifecycleMixin"))
+            require(calls(bridge + owner, null, health, "update") == 0, owner + " advances physiology outside the DGH tick");
+        require(calls(bridge + "CompatBridge", null, health, "SYNIfDirty") == 1,
+                "Surgery must still synchronise changes");
+        String clone = bridge + "integration/PackedCloneEntity";
+        require(calls(clone, "addAdditionalSaveData", "net/minecraft/world/item/ItemStack", "save") == 1
+                        && calls(clone, "readAdditionalSaveData", "net/minecraft/world/item/ItemStack", "parseOptional") == 1,
+                "Ground clone must persist the original bag components");
+        System.out.println("PASS medical tick ownership, surgery sync and clone bag persistence hooks");
         require(calls("net/minecraft/client/renderer/entity/LivingEntityRenderer", "render",
                         "net/minecraft/client/model/EntityModel", "renderToBuffer") == 1,
                 "Combat arm mask must cover the actual model draw");
@@ -203,7 +214,7 @@ public final class BridgeChecks {
                                         String descriptor,
                                         String signature,
                                         String[] exceptions) {
-                                    if (!name.equals(method)) return null;
+                                    if (method != null && !name.equals(method)) return null;
                                     return new MethodVisitor(Opcodes.ASM9) {
                                         @Override
                                         public void visitMethodInsn(

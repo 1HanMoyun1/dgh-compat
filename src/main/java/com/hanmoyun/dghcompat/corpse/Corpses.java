@@ -1,5 +1,6 @@
 package com.hanmoyun.dghcompat.corpse;
 
+import com.hanmoyun.dghcompat.integration.PackedCloneEntity;
 import com.hanmoyun.dghcompat.CompatMod;
 import com.hanmoyun.dghcompat.StasisPatients;
 import com.lastimp.dgh.common.capability.HealthCapability;
@@ -87,6 +88,11 @@ public final class Corpses {
                                     .clientTrackingRange(10)
                                     .build("corpse_loot"));
 
+    public static final Supplier<EntityType<PackedCloneEntity>> PACKED_CLONE =
+            TYPES.register("packed_clone", () -> EntityType.Builder.of(
+                    PackedCloneEntity::new, MobCategory.MISC)
+                    .sized(1.0f, 0.5f).clientTrackingRange(10).build("packed_clone"));
+
     private Corpses() {}
 
     public static void register(IEventBus bus) {
@@ -115,6 +121,7 @@ public final class Corpses {
 
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
+        event.put(PACKED_CLONE.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
         event.put(TYPE.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
     }
 

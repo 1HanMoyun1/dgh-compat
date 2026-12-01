@@ -1,5 +1,10 @@
 package com.hanmoyun.dghcompat.integration;
 
+import com.hanmoyun.dghcompat.StasisGeometry;
+import com.hanmoyun.dghcompat.corpse.Corpses;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 import com.hanmoyun.dghcompat.CompatMod;
 import com.hanmoyun.dghcompat.mixin.NeoSyncChamberAccess;
 import com.lastimp.dgh.common.entry.register.ModItems;
@@ -30,6 +35,35 @@ public final class NeoSyncBags {
         return shell.hasUUID("uuid") && shell.hasUUID("ownerUuid") && shell.getFloat("progress") >= 1.0F;
     }
 
+    private static void placeOnGround(PlayerInteractEvent.RightClickBlock event, ItemStack bag) {
+        if (event.getFace() != Direction.UP) return;
+        var level = event.getLevel();
+        var player = event.getEntity();
+        var hit = event.getHitVec().getLocation();
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.FAIL);
+        if (player.isSpectator() || !level.mayInteract(player, event.getPos())
+                || !player.mayUseItemAt(event.getPos(), event.getFace(), bag)
+                || !complete(bag.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(SHELL))) return;
+        var shape = StasisGeometry.bounds(hit.x, hit.y, hit.z, 180 - player.getYRot(), false);
+        var support = new AABB(hit.x - 0.05, hit.y - 0.02, hit.z - 0.05,
+                hit.x + 0.05, hit.y, hit.z + 0.05);
+        if (hit.y < level.getMinBuildHeight() || shape.maxY > level.getMaxBuildHeight()
+                || !level.getWorldBorder().isWithinBounds(BlockPos.containing(shape.minX, hit.y, shape.minZ))
+                || !level.getWorldBorder().isWithinBounds(BlockPos.containing(shape.maxX - 1e-7, hit.y, shape.maxZ - 1e-7))
+                || !level.getBlockCollisions(null, support).iterator().hasNext()
+                || !level.noCollision(shape) || !level.getEntities((net.minecraft.world.entity.Entity) null, shape, net.minecraft.world.entity.Entity::isPickable).isEmpty()) return;
+        if (!level.isClientSide()) {
+            var clone = Corpses.PACKED_CLONE.get().create(level);
+            if (clone == null) return;
+            clone.moveTo(hit.x, hit.y, hit.z, player.getYRot(), 0);
+            clone.storeBag(bag);
+            if (!level.addFreshEntity(clone)) return;
+            bag.shrink(1);
+        }
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+    }
+
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         var held = event.getItemStack();
         boolean packing = held.is(ModItems.STASIS_BAG.get());
@@ -41,7 +75,10 @@ public final class NeoSyncBags {
         var block = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         if (!block.getNamespace().equals("neosync")
                 || !(block.getPath().equals("shell_constructor") || block.getPath().equals("shell_storage"))
-                || !state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return;
+                || !state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            if (!packing) placeOnGround(event, held);
+            return;
+        }
         if (state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
         var chamber = level.getBlockEntity(pos);
         if (!(chamber instanceof NeoSyncChamberAccess access) || !level.getBlockState(pos).is(state.getBlock())) return;

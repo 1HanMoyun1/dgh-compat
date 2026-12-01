@@ -1,5 +1,6 @@
 package com.hanmoyun.dghcompat;
 
+import com.hanmoyun.dghcompat.integration.PackedCloneEntity;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entity.StretcherEntity;
 
@@ -132,7 +133,7 @@ public final class CarryOnIntegration {
                                 : null;
         var patient = com.hanmoyun.dghcompat.corpse.NativePatients.resolve(target);
         if (patient == null
-                || !HealthCapability.has(patient)
+                || (!(patient instanceof PackedCloneEntity) && !HealthCapability.has(patient))
                 || !patient.isAlive()
                 || TreatmentLock.active(patient)) {
             StasisPatients.notify(player, "cannot_place");

@@ -5,7 +5,7 @@
 [![Java 21](https://img.shields.io/badge/Java-21-blue.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-LGPL--3.0-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
 
-[English](#english) | [中文说明](#中文说明)
+[English](#english) | [中文说明](#中文说明) | [2.4.56 release notes · 更新说明](CHANGELOG-2.4.56.md)
 
 ---
 
@@ -73,10 +73,10 @@ It provides synchronized body part damage, limb amputation/transplantation, cybe
 
 ### Installation & Configuration
 
-1. Place `dgh-compat-2.4.55.jar` into your Minecraft `mods` folder.
-2. Ensure required base mods (**DGH**, **Cloth Config**) are installed.
+1. Place `dgh-compat-2.4.56.jar` into your Minecraft `mods` folder.
+2. Install **DGH**. For the configuration screen provided by DGH 1.3.3.20, also install **Cloth Config**.
 3. Optional companion mods (**Create Cybernetics**, **Player Corpses**, **Carry On**, **Ragdollified**, **Point Blank**) will be auto-detected and bridged if present.
-4. In-game configuration can be accessed via Mod Menu or Cloth Config (`DGH Integration Settings`).
+4. With Cloth Config installed, open the DGH entry in the mod list to access its settings.
 
 ---
 
@@ -182,10 +182,10 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 
 ### 安装与配置
 
-1. 将 `dgh-compat-2.4.55.jar` 放入 Minecraft 的 `mods` 文件夹中。
-2. 确保前置模组（**DGH**、**Cloth Config**）已正确安装。
+1. 将 `dgh-compat-2.4.56.jar` 放入 Minecraft 的 `mods` 文件夹中。
+2. 安装 **DGH**。如需 DGH 1.3.3.20 的可视化配置页，再安装 **Cloth Config**。
 3. 可选联动模组（**Create Cybernetics**、**Player Corpses**、**Carry On**、**Ragdollified**、**Point Blank** 等）在安装后会被模组自动识别并启用对应兼容逻辑。
-4. 游戏内可通过 Mod 列表或 Cloth Config 打开配置菜单（`DGH 模组兼容配置`）。
+4. 安装 Cloth Config 后，可从模组列表的 DGH 条目打开配置页。
 
 ---
 

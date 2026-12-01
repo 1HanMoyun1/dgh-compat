@@ -56,8 +56,8 @@
     "StasisSurgeryMixin"
   ],
   "client": [
+    "DghConfigMessageMixin",
     "CombatBodyRenderMixin",
-    "ConfigSearchMixin",
     "CyberArmVisibilityMixin",
     "CyberHighlightArmsMixin",
     "HeldArmItemMixin",

@@ -7,6 +7,6 @@ if not exist "%JAVA_HOME%\bin\javac.exe" (
     exit /b 1
 )
 set "PATH=%JAVA_HOME%\bin;%PATH%"
-call gradlew.bat --offline --no-daemon clean assemble sourceBundle --console=plain
+call gradlew.bat --offline --no-daemon clean assemble sourceBundle verifyBridge --console=plain
 exit /b %ERRORLEVEL%
 
