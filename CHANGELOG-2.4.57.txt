@@ -1,0 +1,11 @@
+DGH Compat 2.4.57 · Minecraft 1.21.1 NeoForge
+
+简体中文
+- Point Blank 支持单手持握的枪械按实际持枪手选择原生动画。右臂截肢后，左手操作主手栏的枪，射击和换弹继续读取同一把枪的状态。
+- 使用停滞袋取出 NeoSync 完整克隆体时，封装袋直接出现在舱旁地面，不显示姓名。用 Carry On 搬运，右键空舱放回。舱旁无空间时保留原克隆体和停滞袋。旧版背包中的封装袋仍可放置。
+- 验证范围为离线构建和静态检查，游戏内表现待实测。
+
+English
+- One-hand-capable Point Blank guns select their native animation for the physical hand holding them. After right-arm loss the left hand operates the main-slot gun using that gun’s firing and reload state.
+- Bagging a completed NeoSync clone places an unnamed sealed bag on the ground beside the chamber. Move it with Carry On and use an empty chamber to return it. If placement is blocked, the chamber keeps its clone and the bag is retained. Existing bag items can still be placed.
+- Verification covers the offline build and static checks. In-game behavior awaits playtesting.

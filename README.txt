@@ -1,4 +1,4 @@
-DGH Integrations 2.4.56
+DGH Integrations 2.4.57
 Minecraft 1.21.1 · NeoForge 21.1.230 · Java 21
 
 构建与验证
@@ -10,7 +10,7 @@ DGH 1.3.3.20 自行注册 Cloth 配置页。兼容桥提供缺少的英文配置
 义体手术完成后由 CompatBridge.afterSurgery 标记并同步 DGH 数据。身体和医疗设备按 DGH 的服务端 tick 推进。尸体由 CorpseLifecycleMixin 绑定死亡病历和显示数据。
 
 停滞袋与搬运
-安装 NeoSync 时，手持停滞袋右键有完整克隆体的构造舱或储存舱可装袋。手持装袋克隆体右键地面顶面可放置，空手普通右键可收回整袋，手持整袋右键空舱可放回。地面的克隆体沿用绿色加号的封袋模型，袋内保存 NeoSync 原有克隆体数据。
+安装 NeoSync 时，手持停滞袋右键完整克隆体舱室，在舱旁生成无名地面袋。使用 Carry On 搬运，抱着袋右键空舱即可放回。旧版物品仍可落地或放回空舱。
 安装 Carry On 时，空手潜行可搬运已装袋的对象。装袋尸体转移到手术床后，再次交互可手术；活体伤员先拆袋再治疗。
 医疗尸体由 surgical_corpse 实体保存独立病历。安装 Ragdollified 和 Zarith 时，倒地实体可跟随原生物理姿态。
 

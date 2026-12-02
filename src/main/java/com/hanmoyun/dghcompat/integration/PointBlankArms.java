@@ -1,11 +1,19 @@
 package com.hanmoyun.dghcompat.integration;
 
-import com.hanmoyun.dghcompat.CompatMod;
+import com.hanmoyun.dghcompat.mixin.PointBlankGripAccess;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 
 import net.minecraft.world.entity.player.Player;
 
 public final class PointBlankArms {
     private PointBlankArms() {}
+
+    /** Point Blank stores gun state by inventory hand, but animates physical arm bones. */
+    public static boolean leftMainGrip(Player player, ItemStack stack) {
+        return player != null && stack != null && player.getMainArm() == HumanoidArm.LEFT
+                && stack.getItem() instanceof PointBlankGripAccess gun && gun.dghcompat$allowsOneHand(stack);
+    }
 
     /** Use the gun stack's native dual-wield capability, including its attachments. */
     public static boolean reloadBlocked(Player player, net.minecraft.world.item.ItemStack stack) {

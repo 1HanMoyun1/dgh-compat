@@ -5,6 +5,9 @@ import com.hanmoyun.dghcompat.corpse.Corpses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.player.Player;
 import com.hanmoyun.dghcompat.CompatMod;
 import com.hanmoyun.dghcompat.mixin.NeoSyncChamberAccess;
 import com.lastimp.dgh.common.entry.register.ModItems;
@@ -54,20 +57,46 @@ public final class NeoSyncBags {
                 || !level.getBlockCollisions(null, support).iterator().hasNext()
                 || !level.noCollision(shape) || !level.getEntities((net.minecraft.world.entity.Entity) null, shape, net.minecraft.world.entity.Entity::isPickable).isEmpty()) return;
         if (!level.isClientSide()) {
-            var clone = Corpses.PACKED_CLONE.get().create(level);
-            if (clone == null) return;
-            clone.moveTo(hit.x, hit.y, hit.z, player.getYRot(), 0);
-            clone.storeBag(bag);
-            if (!level.addFreshEntity(clone)) return;
+            if (!spawnBag(level, player, hit, bag)) return;
             bag.shrink(1);
         }
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
     }
 
+    private static boolean spawnBag(Level level, Player player, Vec3 point, ItemStack bag) {
+        var clone = Corpses.PACKED_CLONE.get().create(level);
+        if (clone == null) return false;
+        clone.moveTo(point.x, point.y, point.z, player.getYRot(), 0);
+        clone.storeBag(bag);
+        return level.addFreshEntity(clone);
+    }
+
+    private static boolean eject(PlayerInteractEvent.RightClickBlock event, BlockPos base, ItemStack bag) {
+        var level = event.getLevel();
+        var player = event.getEntity();
+        Direction side = player.getDirection().getOpposite();
+        for (int i = 0; i < 4; i++, side = side.getClockWise()) {
+            var pos = base.relative(side, 2);
+            if (!level.hasChunkAt(pos) || !level.mayInteract(player, pos)) continue;
+            var top = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos.above());
+            var floor = level.clip(new net.minecraft.world.level.ClipContext(top, top.add(0, -3, 0),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+            if (floor.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || floor.getDirection() != Direction.UP) continue;
+            var point = floor.getLocation();
+            var box = StasisGeometry.bounds(point.x, point.y, point.z, 180 - player.getYRot(), false);
+            if (!level.getWorldBorder().isWithinBounds(box) || !level.noCollision(box)
+                    || !level.getEntities((net.minecraft.world.entity.Entity) null, box, e -> e.isPickable()).isEmpty()) continue;
+            if (spawnBag(level, player, point, bag)) return true;
+        }
+        return false;
+    }
+
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         var held = event.getItemStack();
         boolean packing = held.is(ModItems.STASIS_BAG.get());
-        if ((!packing && !held.is(PACKED)) || event.getUseBlock() == TriState.FALSE
+        boolean carrying = held.isEmpty() && com.hanmoyun.dghcompat.CarrySupport.carrying(event.getEntity());
+        if ((!packing && !held.is(PACKED) && !carrying) || event.getUseBlock() == TriState.FALSE
                 || event.getUseItem() == TriState.FALSE) return;
         var level = event.getLevel();
         var pos = event.getPos();
@@ -76,12 +105,14 @@ public final class NeoSyncBags {
         if (!block.getNamespace().equals("neosync")
                 || !(block.getPath().equals("shell_constructor") || block.getPath().equals("shell_storage"))
                 || !state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
-            if (!packing) placeOnGround(event, held);
+            if (held.is(PACKED)) placeOnGround(event, held);
             return;
         }
         if (state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
         var chamber = level.getBlockEntity(pos);
         if (!(chamber instanceof NeoSyncChamberAccess access) || !level.getBlockState(pos).is(state.getBlock())) return;
+        PackedCloneEntity carried = carrying ? com.hanmoyun.dghcompat.CarryOnIntegration.carriedClone(event.getEntity()) : null;
+        if (carrying && carried == null) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
         if (level.isClientSide()) return;
@@ -103,14 +134,17 @@ public final class NeoSyncBags {
             var contents = new CompoundTag();
             contents.put(SHELL, shell.copy());
             result.set(DataComponents.CUSTOM_DATA, CustomData.of(contents));
-            result.set(DataComponents.CUSTOM_NAME, Component.translatable("dghcompat.clone.named", shell.getString("ownerName")));
+            if (!eject(event, pos, result)) {
+                player.displayClientMessage(Component.translatable("dghcompat.clone.no_space"), true);
+                return;
+            }
             stateData.remove(SHELL);
         } else {
             if (stateData.contains(SHELL)) {
                 player.displayClientMessage(Component.translatable("dghcompat.clone.occupied"), true);
                 return;
             }
-            shell = held.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(SHELL);
+            shell = (carried == null ? held : carried.bag()).getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompound(SHELL);
             if (!complete(shell)) return;
             shell.putString("world", level.dimension().location().toString());
             stateData.put(SHELL, shell);
@@ -119,6 +153,15 @@ public final class NeoSyncBags {
         chamber.loadCustomOnly(stateData, level.registryAccess());
         access.dghcompat$syncShell(level, pos, chamber.getBlockState());
         chamber.setChanged();
+        if (packing) {
+            held.shrink(1);
+            return;
+        }
+        if (carried != null) {
+            com.hanmoyun.dghcompat.CarryOnIntegration.finishCloneTransfer((net.minecraft.server.level.ServerPlayer) player);
+            player.setItemInHand(event.getHand(), result);
+            return;
+        }
         if (held.getCount() == 1) player.setItemInHand(event.getHand(), result);
         else {
             held.shrink(1);

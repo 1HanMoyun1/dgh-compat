@@ -1,6 +1,7 @@
 {
-  "entity.dgh_cybernetics_compat.packed_clone": "装袋的克隆体",
-  "item.dgh_cybernetics_compat.packed_clone": "已装袋的克隆体",
+  "dghcompat.clone.no_space": "舱室旁没有足够空间放置停滞袋",
+  "entity.dgh_cybernetics_compat.packed_clone": "停滞袋",
+  "item.dgh_cybernetics_compat.packed_clone": "停滞袋",
   "dghcompat.clone.named": "%s 的克隆体（已装袋）",
   "dghcompat.clone.incomplete": "舱内没有已完成的克隆体",
   "dghcompat.clone.occupied": "请使用空舱",

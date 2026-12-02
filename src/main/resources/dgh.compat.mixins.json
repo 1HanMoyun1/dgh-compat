@@ -64,6 +64,8 @@
     "PointBlankReloadMixin",
     "ArmorArmMixin",
     "PointBlankArmModelMixin",
+    "PointBlankGripAnimationMixin",
+    "PointBlankAnimationStateMixin",
     "PointBlankClientMixin",
     "NativeRagdollSpawnMixin",
     "NativeCorpseSkinMixin",

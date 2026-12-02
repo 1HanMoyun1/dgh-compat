@@ -2,10 +2,8 @@ package com.hanmoyun.dghcompat.integration;
 
 import com.hanmoyun.dghcompat.StasisPatients;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -24,18 +22,10 @@ public final class PackedCloneEntity extends PathfinderMob {
 
     void storeBag(ItemStack held) {
         bag = held.copyWithCount(1);
-        setCustomName(bag.getHoverName());
     }
 
-    public boolean collect(Player player, InteractionHand hand) {
-        if (player.isShiftKeyDown() || !player.getItemInHand(hand).isEmpty()) return false;
-        if (!level().isClientSide() && !isRemoved() && !bag.isEmpty() && !player.isSpectator()
-                && player.mayBuild() && player.canInteractWithEntity(this, 0)) {
-            player.setItemInHand(hand, bag);
-            bag = ItemStack.EMPTY;
-            discard();
-        }
-        return true;
+    public ItemStack bag() {
+        return bag.copy();
     }
 
     @Override
@@ -52,6 +42,7 @@ public final class PackedCloneEntity extends PathfinderMob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setCustomName(null);
         bag = ItemStack.parseOptional(registryAccess(), tag.getCompound("CloneBag"));
     }
 }

@@ -30,7 +30,7 @@ public final class CompatMod {
         com.hanmoyun.dghcompat.integration.NeoSyncBags.ITEMS.register(bus);
         if (ModList.get().isLoaded("neosync"))
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                    net.neoforged.bus.api.EventPriority.LOWEST,
+                    net.neoforged.bus.api.EventPriority.HIGHEST,
                     com.hanmoyun.dghcompat.integration.NeoSyncBags::use);
         ImplantRemovalRecipe.SERIALIZERS.register(bus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BodyItems::tooltip);

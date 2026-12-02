@@ -148,6 +148,15 @@ public final class BridgeChecks {
             require(calls(bridge + owner, null, health, "update") == 0, owner + " advances physiology outside the DGH tick");
         require(calls(bridge + "CompatBridge", null, health, "SYNIfDirty") == 1,
                 "Surgery must still synchronise changes");
+        String pb = "com/vicmatskiv/pointblank/";
+        String gun = pb + "item/GunItem";
+        String renderer = pb + "client/render/GunItemRenderer";
+        require(calls(gun, "resolveDualWieldAnimationName", gun + "$OperableGunContext", "offhand") == 1
+                        && calls(renderer, "renderCubesOfBone", gun + "$OperableGunContext", "offhand") == 1
+                        && calls(renderer, "lambda$renderByItem$0", pb + "client/GunClientState", "getState") == 1
+                        && calls(pb + "client/controller/GunStateAnimationController$StateHandler",
+                                "resolveRenderedContext", gun, "resolveOffhandGunContext") == 1,
+                "Point Blank animation or inventory-hand lookup changed");
         String clone = bridge + "integration/PackedCloneEntity";
         require(calls(clone, "addAdditionalSaveData", "net/minecraft/world/item/ItemStack", "save") == 1
                         && calls(clone, "readAdditionalSaveData", "net/minecraft/world/item/ItemStack", "parseOptional") == 1,

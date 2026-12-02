@@ -37,6 +37,20 @@ public final class CarryOnIntegration {
         return CarryOnDataManager.getCarryData(player).isCarrying();
     }
 
+    public static PackedCloneEntity carriedClone(Player player) {
+        var carry = CarryOnDataManager.getCarryData(player);
+        if (!carry.isCarrying(CarryOnData.CarryType.ENTITY)
+                || !"dgh_cybernetics_compat:packed_clone".equals(carry.getNbt().getCompound("entity").getString("id"))) return null;
+        return carry.getEntity(player.level()) instanceof PackedCloneEntity clone ? clone : null;
+    }
+
+    public static void finishCloneTransfer(ServerPlayer player) {
+        var carry = CarryOnDataManager.getCarryData(player);
+        carry.clear();
+        CarryOnDataManager.setCarryData(player, carry);
+        player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+    }
+
     public static boolean ready(ServerPlayer player) {
         return CarrySupport.bothHands(player)
                 && player.getMainHandItem().isEmpty()

@@ -16,7 +16,6 @@ final class PackedCloneRenderer extends EntityRenderer<PackedCloneEntity> {
     public void render(PackedCloneEntity clone, float yaw, float partialTick, PoseStack pose,
             MultiBufferSource buffers, int light) {
         StasisBagRenderer.renderBag(clone, pose, buffers, light);
-        super.render(clone, yaw, partialTick, pose, buffers, light);
     }
 
     @Override

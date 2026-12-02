@@ -183,8 +183,7 @@ public final class StasisPatients {
                         ? living
                         : target instanceof StretcherEntity carrier ? carrier.getPatient() : null;
         if (patient == null) return false;
-        if (patient instanceof PackedCloneEntity clone)
-            return clone.collect(player, event.getHand());
+        if (patient instanceof PackedCloneEntity) return false;
         if (CaseBook.snapshot(event, patient)) return true;
         boolean wrapRequest =
                 !wrapped(patient)

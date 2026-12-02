@@ -1,6 +1,7 @@
 {
-  "entity.dgh_cybernetics_compat.packed_clone": "Bagged Clone",
-  "item.dgh_cybernetics_compat.packed_clone": "Bagged Clone",
+  "dghcompat.clone.no_space": "Clear some ground beside the chamber for the stasis bag",
+  "entity.dgh_cybernetics_compat.packed_clone": "Stasis Bag",
+  "item.dgh_cybernetics_compat.packed_clone": "Stasis Bag",
   "dghcompat.clone.named": "Bagged clone of %s",
   "dghcompat.clone.incomplete": "This chamber has no completed clone",
   "dghcompat.clone.occupied": "An empty chamber is required",
