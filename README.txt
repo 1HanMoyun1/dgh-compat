@@ -1,9 +1,9 @@
-DGH Integrations 2.4.57
+DGH Integrations 2.4.58
 Minecraft 1.21.1 · NeoForge 21.1.230 · Java 21
 
 构建与验证
 在工程目录运行 build-local.cmd。脚本离线编译、生成模组和源码包，并执行 verifyBridge。模组输出在 build/libs，源码包输出在 build/distributions。静态检查不会启动游戏。
-编译依赖及默认路径见 build.gradle 的 verifyLocalDependencies。源码包不含第三方 JAR。可用 -PdghJar 和 -PpointBlankJar 指定已有 JAR。默认 DGH 编译依赖为 1.3.3.15，本次另行核对了 1.3.3.20 的本体源码。
+编译依赖及默认路径见 build.gradle 的 verifyLocalDependencies。源码包不含第三方 JAR。可用 -PdghJar 和 -PpointBlankJar 指定已有 JAR。编译使用 DGH 1.3.3.21（mc1.21.1-neoforge，2dae469）。运行时在具备身体功能 API 的版本注册义体适配器。
 
 配置与健康更新
 DGH 1.3.3.20 自行注册 Cloth 配置页。兼容桥提供缺少的英文配置文字。需要该界面时安装 Cloth Config。

@@ -50,13 +50,7 @@ public final class LimbBridge {
 
         for (BodyComponents part : BodyComponents.EXTREMITIES) {
             AbstractBody body = health.getComponent(part);
-            boolean present =
-                    snapshot.implants().stream()
-                            .anyMatch(
-                                    i ->
-                                            prosthesis(i)
-                                                    && part.name()
-                                                            .equals(CompatRules.limb(i.slot())));
+            boolean present = snapshot.hasLimb(part.name());
             present &=
                     !body.abnormal(BodyCondition.SURGICAL_AMPUTATION)
                             && !body.abnormal(BodyCondition.TRAUMATIC_AMPUTATION);

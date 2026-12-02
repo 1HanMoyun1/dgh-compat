@@ -66,6 +66,12 @@ public final class CompatRules {
         return Math.max(natural, Math.min(functionalReplacements, capacity));
     }
 
+    /** Each replacement occupies a physical DGH organ. A disabled unit loses only its own function. */
+    public static int workingUnits(int physical, int replacements, int functional) {
+        int occupied = Math.min(physical, replacements);
+        return physical - occupied + Math.min(occupied, functional);
+    }
+
     public static boolean holdingArm(
             boolean hasLoadout, boolean installed, boolean amputated, boolean nativeVisible) {
         return !amputated && (hasLoadout ? installed : nativeVisible);

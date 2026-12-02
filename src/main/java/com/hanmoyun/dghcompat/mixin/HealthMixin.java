@@ -43,6 +43,21 @@ public abstract class HealthMixin implements com.hanmoyun.dghcompat.HealthOwner 
         CompatBridge.bind((HealthCapability) (Object) this, entity);
     }
 
+    // The invocation exists starting with DGH 1.3.3.21, after its frame-rate guard.
+    @Inject(method = "update", require = 0, at = @At(value = "INVOKE",
+            target = "Lcom/lastimp/dgh/api/DGH_API;refreshBodyFunction(Lcom/lastimp/dgh/common/capability/HealthCapability;Lnet/minecraft/world/entity/LivingEntity;)V"))
+    private void prepareFunctions(LivingEntity entity, CallbackInfoReturnable<HealthCapability> ci) {
+        com.hanmoyun.dghcompat.BodyFunctions.prepare((HealthCapability) (Object) this, entity);
+    }
+
+    @org.spongepowered.asm.mixin.injection.Redirect(method = {"canEat", "updateLabels"},
+            at = @At(value = "INVOKE",
+            target = "Lcom/lastimp/dgh/common/capability/bodyPart/base/AbstractBody;countOrganMatch(Lnet/minecraft/tags/TagKey;)I"))
+    private int functionalOrganCount(com.lastimp.dgh.common.capability.bodyPart.base.AbstractBody body,
+            net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+        return com.hanmoyun.dghcompat.BodyFunctions.functionalCount((HealthCapability) (Object) this, body, tag);
+    }
+
     @Inject(method = "safeSurgery", at = @At("HEAD"), cancellable = true)
     private void dghcyber$safeTable(CallbackInfoReturnable<Boolean> cir) {
         if (dghcyber$owner != null && CompatBridge.onCyberSurgeryBed(dghcyber$owner))

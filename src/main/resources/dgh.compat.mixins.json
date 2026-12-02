@@ -35,6 +35,8 @@
     "StasisBoundsMixin",
     "BodyMixin",
     "HealthMixin",
+    "HeadFunctionMixin",
+    "TorsoFunctionMixin",
     "NeuralCapacityMixin",
     "NeuralRemovalMixin",
     "OrganBaseAccess",

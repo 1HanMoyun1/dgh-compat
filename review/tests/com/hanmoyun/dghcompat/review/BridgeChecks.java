@@ -21,14 +21,42 @@ import java.util.List;
 /** Deterministic regression checks; run with gradlew verifyBridge. */
 public final class BridgeChecks {
     public static void main(String[] args) throws Exception {
+        bodyFunctionRuntime();
         pendingStates();
         geometry();
         existingRules();
+        require(CompatRules.workingUnits(2, 1, 0) == 1, "One disabled eye keeps the other eye");
+        require(CompatRules.workingUnits(2, 1, 1) == 2, "Replacement must not duplicate a paired organ");
+        require(CompatRules.workingUnits(0, 1, 1) == 0, "Removed organ cannot host working cyberware");
+        require(CompatRules.workingUnits(1, 2, 2) == 1, "Working count cannot exceed physical hosts");
         SilenceChecks.run();
         targets();
+        String health = "com/lastimp/dgh/common/capability/HealthCapability";
+        String body = "com/lastimp/dgh/common/capability/bodyPart/";
+        String head = body + "bodies/Head", torso = body + "bodies/Torso";
+        require(calls(health, "update", "com/lastimp/dgh/api/DGH_API", "refreshBodyFunction") == 1,
+                "Missing upstream body-function refresh");
+        require(calls(health, "canEat", body + "base/AbstractBody", "countOrganMatch") == 1
+                        && calls(health, "updateLabels", body + "base/AbstractBody", "countOrganMatch") == 2
+                        && calls(head, "handleBrainDamage", head, "countOrganMatch") == 1
+                        && calls(torso, "handleRespiratoryArrest", torso, "countOrganMatch") == 1
+                        && calls(torso, "handleFibrillation", torso, "countOrganMatch") == 1,
+                "DGH organ function query sites changed");
         System.out.println(
                 "All bridge checks passed. In-game integration remains a separate validation"
                         + " step.");
+    }
+
+    private static void bodyFunctionRuntime() {
+        var id = net.minecraft.resources.ResourceLocation.parse("dgh_cybernetics_compat:createcybernetics");
+        var snapshot = new com.lastimp.dgh.api.bodyFunction.BodyFunctionSnapshot(id, java.util.Map.of());
+        var runtime = new com.lastimp.dgh.common.capability.bodyFunction.BodyFunctionRuntime();
+        runtime.refresh(id, 1, com.lastimp.dgh.api.bodyFunction.SnapshotReadResult.ready(snapshot));
+        require(runtime.query(id).orElseThrow().equals(snapshot), "DGH must serve a ready snapshot");
+        runtime.refresh(id, 2, com.lastimp.dgh.api.bodyFunction.SnapshotReadResult.notReady("unavailable"));
+        require(runtime.query(id).isEmpty(), "DGH must withhold a stale snapshot");
+        runtime.refresh(id, 3, com.lastimp.dgh.api.bodyFunction.SnapshotReadResult.ready(snapshot));
+        require(runtime.query(id).isPresent(), "DGH must resume after a successful read");
     }
 
     private static void pendingStates() {

@@ -14,6 +14,7 @@ public final class CyberSnapshot {
             String replacementTag) {}
 
     public static final CyberSnapshot EMPTY = new CyberSnapshot(List.of());
+    static final CyberSnapshot UNAVAILABLE = new CyberSnapshot(List.of());
     private final List<Implant> implants;
     private final Map<String, Boolean> limbs = new HashMap<>();
     private final Map<String, Map<String, Integer>> organs = new HashMap<>();
@@ -58,9 +59,17 @@ public final class CyberSnapshot {
         return limbs.getOrDefault(part, false);
     }
 
+    boolean hasReplacements() {
+        return !limbs.isEmpty() || !installedOrgans.isEmpty();
+    }
+
+    int workingReplacements(String part, String organ) {
+        return organs.getOrDefault(part, Map.of()).getOrDefault(organ, 0);
+    }
+
     public int count(String part, String organ) {
         return Math.min(
-                organs.getOrDefault(part, Map.of()).getOrDefault(organ, 0),
+                workingReplacements(part, organ),
                 CompatRules.capacity(organ));
     }
 

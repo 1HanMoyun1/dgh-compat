@@ -17,15 +17,21 @@ public final class CompatBridge {
 
     public static void bind(HealthCapability health, LivingEntity entity) {
         if (!CyberApi.available()) return;
-        if (!entity.level().isClientSide()
-                && (entity instanceof Player || CyberPatientData.hasMobData(entity)))
-            SuspendedImplants.update(entity, health);
-        CyberSnapshot snapshot =
-                entity instanceof Player || CyberPatientData.hasMobData(entity)
-                        ? CyberApi.snapshot(entity)
-                        : CyberSnapshot.EMPTY;
-        if (entity instanceof ServerPlayer player)
-            snapshot = LimbBridge.update(health, player, snapshot);
+        CyberSnapshot snapshot = CyberSnapshot.EMPTY;
+        boolean patient = entity instanceof Player || CyberPatientData.hasMobData(entity);
+        if (patient) {
+            try {
+                if (!entity.level().isClientSide()) SuspendedImplants.update(entity, health);
+                snapshot = CyberApi.snapshot(entity);
+            } catch (IllegalStateException failure) {
+                if (!(failure.getCause() instanceof ReflectiveOperationException)) throw failure;
+                if (snapshot(health.getComponent(BodyComponents.HEAD)) != CyberSnapshot.UNAVAILABLE)
+                    org.slf4j.LoggerFactory.getLogger(CompatMod.ID).warn("Cybernetics loadout unavailable", failure);
+                snapshot = CyberSnapshot.UNAVAILABLE;
+            }
+        }
+        if (entity instanceof ServerPlayer player && snapshot != CyberSnapshot.UNAVAILABLE)
+            LimbBridge.update(health, player, snapshot);
         for (BodyComponents part : BodyComponents.values()) {
             ((BodyLink) health.getComponent(part)).dghcyber$bind(snapshot);
         }

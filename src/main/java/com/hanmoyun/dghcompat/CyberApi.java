@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 public final class CyberApi {
     private static final String ROOT = "com.perigrine3.createcybernetics.";
     private static CyberApi instance;
+    private static boolean installed;
     private final Class<?> itemType;
     private final Method getAll, getItem, getSlot, getIndex, isPowered, isEnabled;
     private final Method replacesOrgan, replacedOrgans, replacedTag, needsEnergy, functional;
@@ -54,9 +55,15 @@ public final class CyberApi {
         return instance != null;
     }
 
+    static boolean adapterFailed() {
+        return installed && !available();
+    }
+
     public static void initialize() {
         instance = null;
-        if (!net.neoforged.fml.ModList.get().isLoaded("createcybernetics")) {
+        BodyFunctions.initialize();
+        installed = net.neoforged.fml.ModList.get().isLoaded("createcybernetics");
+        if (!installed) {
             org.slf4j.LoggerFactory.getLogger(CompatMod.ID)
                     .info("Cybernetics absent: skipping its optional adapter");
             return;
@@ -120,7 +127,7 @@ public final class CyberApi {
                                 tag instanceof TagKey<?> key ? key.location().toString() : ""));
             }
         }
-        return new CyberSnapshot(result);
+        return result.isEmpty() ? CyberSnapshot.EMPTY : new CyberSnapshot(result);
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="dgh_cybernetics_compat"
-version="2.4.57"
+version="2.4.58"
 displayName="DGH Integrations"
 authors="LASTiMP; HanMoyun"
 description="Modular DGH for Minecraft 1.21.1"
