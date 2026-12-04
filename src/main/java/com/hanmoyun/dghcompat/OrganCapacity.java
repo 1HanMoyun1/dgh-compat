@@ -116,7 +116,7 @@ public final class OrganCapacity {
                 if (!body.organ().getStackInSlot(slot).isEmpty()) return false;
             }
         }
-        return CyberPatientData.canLoseNeural(health, handler, index);
+        return true;
     }
 
     public static Integer firstFor(AbstractBody body) {

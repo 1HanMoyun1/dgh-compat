@@ -29,20 +29,21 @@ abstract class GroundHealthMenuMixin extends AbstractContainerMenu {
         super(type, id);
     }
 
-    @Inject(method = "setOrganActive", at = @At("RETURN"))
-    private void trackOrganPage(boolean active, AbstractVisibleBody body, CallbackInfo ci) {
+    @Inject(method = "setOrganView", at = @At("RETURN"))
+    private void trackOrganPage(boolean active, com.lastimp.dgh.common.enums.BodyComponents part, AbstractVisibleBody body, CallbackInfo ci) {
         dghcompat$openBody = active ? body : null;
     }
 
-    @Override
-    public void clicked(int slot, int button, ClickType type, Player player) {
+    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "clicked")
+    private void recordOrganChange(int slot, int button, ClickType type, Player player,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
         if (!(player instanceof ServerPlayer doctor) || dghcompat$openBody == null
                 || slot < 47 || slot >= 83) {
-            super.clicked(slot, button, type, player);
+            original.call(slot, button, type, player);
             return;
         }
         var before = getSlot(slot).getItem().copy();
-        super.clicked(slot, button, type, player);
+        original.call(slot, button, type, player);
         var after = getSlot(slot).getItem();
         if (ItemStack.matches(before, after)) return;
         var menu = (HealthMenu) (Object) this;

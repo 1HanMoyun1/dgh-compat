@@ -120,16 +120,6 @@ final class TreatmentPanel {
                     0xE1FFFA,
                     false);
         }
-        var stats = scene.cyberData();
-        if (scene.cyberManaged() && (stats.contains("integrity") || stats.contains("humanity"))) {
-            var metric =
-                    stats.contains("integrity")
-                            ? Component.translatable(
-                                    "dghcompat.cyber.integrity", stats.getInt("integrity"))
-                            : Component.translatable(
-                                    "dghcompat.cyber.humanity", stats.getInt("humanity"));
-            g.drawString(font, metric, x + 8, y + 17, 0xC9B3FA, false);
-        }
         var part = scene.selectedPart();
         var health = scene.patientHealth();
         boolean blood = scene.scannerActive(BedToolPackets.BLOOD);

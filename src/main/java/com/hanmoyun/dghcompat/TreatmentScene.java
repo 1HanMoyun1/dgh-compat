@@ -69,22 +69,6 @@ public final class TreatmentScene extends AddonMenuStation<HealthMenu> {
     }
 
     private boolean organMode;
-    private long cyberRequestTick = Long.MIN_VALUE;
-    private net.minecraft.nbt.CompoundTag cyberData = new net.minecraft.nbt.CompoundTag();
-
-    void receiveCyberData(CyberPatientPackets.State state) {
-        if (menu() == null || state.menuId() != menu().containerId) return;
-        cyberData = state.data();
-    }
-
-    boolean cyberManaged() {
-        return cyberData.getBoolean("managed");
-    }
-
-    net.minecraft.nbt.CompoundTag cyberData() {
-        return cyberData;
-    }
-
     private boolean organsActive;
     private BodyComponents organPart;
     private BodyComponents hovered;
@@ -120,7 +104,7 @@ public final class TreatmentScene extends AddonMenuStation<HealthMenu> {
         if (organPart != selected || organsActive != active)
             PacketDistributor.sendToServer(
                     new BedPackets.OrganMode(menu.containerId, selected.ordinal(), active));
-        menu.setOrganActive(active, body);
+        menu.setOrganView(active, selected, body);
         organPart = selected;
         organHealth = patientHealth;
         organsActive = active;
@@ -401,13 +385,6 @@ public final class TreatmentScene extends AddonMenuStation<HealthMenu> {
         if (toolRequestTick == Long.MIN_VALUE || tick - toolRequestTick >= 20) {
             toolRequestTick = tick;
             useBedTool(-1, false);
-        }
-        if (net.neoforged.fml.ModList.get().isLoaded("createcybernetics")
-                && client.getConnection() != null
-                && client.getConnection().hasChannel(CyberPatientPackets.Request.TYPE)
-                && (cyberRequestTick == Long.MIN_VALUE || tick - cyberRequestTick >= 20)) {
-            cyberRequestTick = tick;
-            PacketDistributor.sendToServer(new CyberPatientPackets.Request(menu().containerId));
         }
         if (tick != scanTick && tick % 5 == 0) {
             scanTick = tick;

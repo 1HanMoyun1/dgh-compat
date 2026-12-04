@@ -34,11 +34,6 @@ public final class BedSceneClient {
                                     var scene = Scene.station(TreatmentScene.class);
                                     if (scene != null) scene.receiveTools(state);
                                 };
-                        CyberPatientPackets.display =
-                                state -> {
-                                    var scene = Scene.station(TreatmentScene.class);
-                                    if (scene != null) scene.receiveCyberData(state);
-                                };
                         BedInteraction.clientPose =
                                 packet -> {
                                     var level = Minecraft.getInstance().level;

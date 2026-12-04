@@ -41,7 +41,7 @@ public final class TreatmentService {
                             (com.lastimp.dgh.common.capability.bodyPart.base.AbstractVisibleBody)
                                     health.getComponent(parts[index]);
                     com.hanmoyun.dghcompat.BodyItems.identifyOrgans(health, patient);
-                    menu.setOrganActive(
+                    menu.setOrganView(
                             active
                                     && body.abnormal(
                                             com.lastimp
@@ -54,7 +54,7 @@ public final class TreatmentService {
                                                     .RETRACTED_SKIN)
                                     && TreatmentArms.canOperate(
                                             doctor, patient == doctor, parts[index]),
-                            body);
+                            parts[index], body);
                     menu.broadcastFullState();
                 });
     }

@@ -102,18 +102,6 @@ public final class StasisPatients {
     }
 
     @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
-    public static void clonePlayer(PlayerEvent.Clone event) {
-        if (!event.isWasDeath() || !(event.getEntity() instanceof ServerPlayer player)) return;
-        var old = event.getOriginal().getPersistentData();
-        if (old.getBoolean("cc_forced_main_arm")) {
-            player.setMainArm(old.getBoolean("cc_original_main_arm")
-                    ? net.minecraft.world.entity.HumanoidArm.LEFT : net.minecraft.world.entity.HumanoidArm.RIGHT);
-            player.getPersistentData().remove("cc_forced_main_arm");
-            player.getPersistentData().remove("cc_original_main_arm");
-        }
-    }
-
-    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) sync(player);
     }

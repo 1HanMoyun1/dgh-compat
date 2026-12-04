@@ -65,8 +65,6 @@ public final class ArmState {
     private static boolean medicallyUsable(HealthCapability health, BodyComponents part) {
         var arm = (AbstractExtremities) health.getComponent(part);
         if (!arm.visible()) return false;
-        // Only DGH injuries can trigger the bridge's hand restriction. Cybernetics handles its own
-        // power state.
         if (!arm.abnormal(com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.DISLOCATION)
                 && !arm.abnormalWithHidden(
                         com.lastimp.dgh.common.capability.bodyPart.base.BodyCondition.FRACTURE)

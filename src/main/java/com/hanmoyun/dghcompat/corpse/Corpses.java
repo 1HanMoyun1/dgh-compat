@@ -156,8 +156,6 @@ public final class Corpses {
                         .getKey(source.getType())
                         .toString());
         visual.putUUID("owner", sourceId);
-        if (source instanceof net.minecraft.world.entity.player.Player player)
-            com.hanmoyun.dghcompat.CyberPatientData.captureCorpseSkin(player, visual);
         visual.putString("name", source.getName().getString());
         visual.putBoolean("baby", source.isBaby());
         visual.putLong("fall_time", level.getGameTime());
@@ -168,7 +166,6 @@ public final class Corpses {
         if (com.hanmoyun.dghcompat.integration.RagdollBodies.active(source))
             com.hanmoyun.dghcompat.integration.DeathPose.capture(source, visual);
         boolean packed = StasisPatients.wrapped(source);
-        var limbImplants = com.hanmoyun.dghcompat.BodyItems.limbImplants(source);
         PENDING.add(
                 () -> {
                     SNAPSHOTS.remove(source);
@@ -185,7 +182,6 @@ public final class Corpses {
                     corpse.moveTo(position.x, position.y, position.z, yaw, 0);
                     corpse.setCustomName(name);
                     corpse.visual(visual);
-                    com.hanmoyun.dghcompat.BodyItems.rememberLimbs(corpse, limbImplants);
                     corpse.getPersistentData().putString("dgh_version", "version_1.3.0");
                     corpse.getPersistentData().putUUID("dghcompat:deceased_uuid", sourceId);
                     HealthCapability.getAndApply(

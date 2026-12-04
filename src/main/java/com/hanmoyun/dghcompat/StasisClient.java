@@ -36,12 +36,6 @@ public final class StasisClient {
         player.getPersistentData().remove(ArmState.TRACKED);
         player.getPersistentData().remove("dghcompat:down_visual");
         StasisPatients.setVisual(player, false);
-        var options = Minecraft.getInstance().options;
-        player.setMainArm(options.mainHand().get());
-        // The server can inherit a hand forced by Cybernetics. Re-send the actual user preference.
-        player.connection.send(new net.minecraft.network.protocol.common.ServerboundClientInformationPacket(
-                options.buildPlayerInformation()));
-        com.hanmoyun.dghcompat.client.RagdollAdapter.replacePlayer(event.getOldPlayer());
     }
 
     @SubscribeEvent

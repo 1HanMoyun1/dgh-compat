@@ -12,8 +12,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class CompatMod {
     public static final String ID = "dgh_cybernetics_compat";
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
-    public static final ModConfigSpec.BooleanValue SAFE_TABLE =
-            BUILDER.define("cyberSurgeryBedIsSafe", true);
     public static final ModConfigSpec.BooleanValue CARRY_ARMS =
             BUILDER.define("carryNeedsArms", true);
     public static final ModConfigSpec.BooleanValue CHART = BUILDER.define("recordTreatment", true);
@@ -32,15 +30,8 @@ public final class CompatMod {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
                     net.neoforged.bus.api.EventPriority.HIGHEST,
                     com.hanmoyun.dghcompat.integration.NeoSyncBags::use);
-        ImplantRemovalRecipe.SERIALIZERS.register(bus);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(BodyItems::tooltip);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
-                AnatomicalItems::inventoryTick);
-        bus.addListener(CyberPatientPackets::register);
         bus.addListener(BedToolPackets::register);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CyberPatientData::name);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CyberPatientData::tab);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(CyberPatientData::login);
         bus.addListener(StasisPackets::register);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GroundTreatment::closed);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GroundTreatment::logout);
@@ -52,6 +43,5 @@ public final class CompatMod {
                     (FMLCommonSetupEvent event) ->
                             event.enqueueWork(BedInteraction::registerStation));
         }
-        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(CyberApi::initialize));
     }
 }

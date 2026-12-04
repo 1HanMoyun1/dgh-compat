@@ -21,7 +21,6 @@
     "PlayerCorpseConflictMixin",
     "DeathPacketAccess",
     "CorpseDeathMixin",
-    "DeathRecordRespawnMixin",
     "NeoSyncChamberAccess",
     "CorpseLifecycleMixin",
     "CorpseCapabilityMixin",
@@ -33,23 +32,10 @@
     "CaseInteractionAccess",
     "CaseBookHealingMixin",
     "StasisBoundsMixin",
-    "BodyMixin",
     "HealthMixin",
-    "HeadFunctionMixin",
-    "TorsoFunctionMixin",
     "NeuralCapacityMixin",
     "NeuralRemovalMixin",
     "OrganBaseAccess",
-    "SuspendedLoadoutMixin",
-    "CyberTableAnatomyMixin",
-    "CyberSlotAnatomyMixin",
-    "CyberCommitAnatomyMixin",
-    "CyberbrainEngramMixin",
-    "ExtremitiesMixin",
-    "SurgeryLimbDropMixin",
-    "TraumaticLimbDropMixin",
-    "ImplantWorkbenchMixin",
-    "ConditionMixin",
     "StretcherControllerAccessor",
     "CreativeTabOrderMixin",
     "StretcherGeometryMixin",
@@ -58,10 +44,7 @@
     "StasisSurgeryMixin"
   ],
   "client": [
-    "DghConfigMessageMixin",
     "CombatBodyRenderMixin",
-    "CyberArmVisibilityMixin",
-    "CyberHighlightArmsMixin",
     "HeldArmItemMixin",
     "PointBlankReloadMixin",
     "ArmorArmMixin",
@@ -87,28 +70,3 @@
     "defaultRequire": 1
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

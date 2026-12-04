@@ -37,7 +37,6 @@ public final class CorpseVisuals {
                                 return connection == null ? null : connection.getPlayerInfo(getGameProfile().getId());
                             }
                         };
-                com.hanmoyun.dghcompat.CyberPatientData.applyCorpseSkin((RemotePlayer) result, data);
             } else {
                 var key = ResourceLocation.tryParse(data.getString("type"));
                 var type =

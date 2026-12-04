@@ -1,0 +1,9 @@
+2.4.59 — Minecraft 1.21.1 / NeoForge 21.1.244 / DGH 1.3.4.2
+
+中文
+移除旧桥的义体提供器、手术拦截、暂存恢复、配方、尸体义体外观和网络同步，以及 Cloth 配置补丁。DGH 本体管理义体手术和配置。升级前如需取回旧桥暂存或封装在旧肢体中的物品，请先在旧版本处理。
+治疗床与尸体手术使用新版健康菜单。治疗其他患者时仅访问该患者的 DGH 器官槽，病历记录通过本体的点击处理流程生成。
+
+English
+DGH now owns cyberware surgery and Cloth configuration. Removed the bridge provider, surgery hooks, suspended loadout handling, implant recipe, corpse cyberware appearance and related packets. Recover any implants held by the old bridge before upgrading.
+Bedside and corpse surgery use the new health menu. Treatment of another patient exposes that patient's native DGH slots. Medical chart entries follow the core mod's slot handling.

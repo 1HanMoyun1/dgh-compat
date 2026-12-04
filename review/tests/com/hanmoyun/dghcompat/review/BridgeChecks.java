@@ -2,8 +2,7 @@ package com.hanmoyun.dghcompat.review;
 
 import com.hanmoyun.dghcompat.BookPages;
 import com.hanmoyun.dghcompat.CaseBookText;
-import com.hanmoyun.dghcompat.CompatRules;
-import com.hanmoyun.dghcompat.CyberSnapshot;
+
 import com.hanmoyun.dghcompat.StasisGeometry;
 import com.hanmoyun.dghcompat.TransportOrientation;
 import com.hanmoyun.dghcompat.client.PendingEntityStates;
@@ -21,42 +20,14 @@ import java.util.List;
 /** Deterministic regression checks; run with gradlew verifyBridge. */
 public final class BridgeChecks {
     public static void main(String[] args) throws Exception {
-        bodyFunctionRuntime();
         pendingStates();
         geometry();
         existingRules();
-        require(CompatRules.workingUnits(2, 1, 0) == 1, "One disabled eye keeps the other eye");
-        require(CompatRules.workingUnits(2, 1, 1) == 2, "Replacement must not duplicate a paired organ");
-        require(CompatRules.workingUnits(0, 1, 1) == 0, "Removed organ cannot host working cyberware");
-        require(CompatRules.workingUnits(1, 2, 2) == 1, "Working count cannot exceed physical hosts");
         SilenceChecks.run();
         targets();
-        String health = "com/lastimp/dgh/common/capability/HealthCapability";
-        String body = "com/lastimp/dgh/common/capability/bodyPart/";
-        String head = body + "bodies/Head", torso = body + "bodies/Torso";
-        require(calls(health, "update", "com/lastimp/dgh/api/DGH_API", "refreshBodyFunction") == 1,
-                "Missing upstream body-function refresh");
-        require(calls(health, "canEat", body + "base/AbstractBody", "countOrganMatch") == 1
-                        && calls(health, "updateLabels", body + "base/AbstractBody", "countOrganMatch") == 2
-                        && calls(head, "handleBrainDamage", head, "countOrganMatch") == 1
-                        && calls(torso, "handleRespiratoryArrest", torso, "countOrganMatch") == 1
-                        && calls(torso, "handleFibrillation", torso, "countOrganMatch") == 1,
-                "DGH organ function query sites changed");
         System.out.println(
                 "All bridge checks passed. In-game integration remains a separate validation"
                         + " step.");
-    }
-
-    private static void bodyFunctionRuntime() {
-        var id = net.minecraft.resources.ResourceLocation.parse("dgh_cybernetics_compat:createcybernetics");
-        var snapshot = new com.lastimp.dgh.api.bodyFunction.BodyFunctionSnapshot(id, java.util.Map.of());
-        var runtime = new com.lastimp.dgh.common.capability.bodyFunction.BodyFunctionRuntime();
-        runtime.refresh(id, 1, com.lastimp.dgh.api.bodyFunction.SnapshotReadResult.ready(snapshot));
-        require(runtime.query(id).orElseThrow().equals(snapshot), "DGH must serve a ready snapshot");
-        runtime.refresh(id, 2, com.lastimp.dgh.api.bodyFunction.SnapshotReadResult.notReady("unavailable"));
-        require(runtime.query(id).isEmpty(), "DGH must withhold a stale snapshot");
-        runtime.refresh(id, 3, com.lastimp.dgh.api.bodyFunction.SnapshotReadResult.ready(snapshot));
-        require(runtime.query(id).isPresent(), "DGH must resume after a successful read");
     }
 
     private static void pendingStates() {
@@ -149,33 +120,23 @@ public final class BridgeChecks {
         require(CaseBookText.time(0).equals("[06:00] "), "World-time offset changed");
         require(CaseBookText.time(18000).equals("[00:00] "), "Midnight mapping changed");
         require(CaseBookText.part("LEFT_ARM").equals("左臂"), "Body label changed");
-        require(
-                CompatRules.organ("ORGANS", "createcybernetics:liver_items").equals("liver"),
-                "Liver mapping changed");
-        require(
-                CompatRules.organ("ORGANS", "createcybernetics:intestines_items").equals("stomach"),
-                "Digestion mapping changed");
-        var working = new CyberSnapshot.Implant("LARM", 0, "example:prosthesis", true, true, "");
-        var broken = new CyberSnapshot.Implant("RARM", 0, "example:prosthesis", true, false, "");
-        var snapshot = new CyberSnapshot(List.of(working, broken));
-        require(
-                snapshot.hasLimb("LEFT_ARM") && snapshot.workingLimb("LEFT_ARM"),
-                "Working prosthesis lost");
-        require(
-                snapshot.hasLimb("RIGHT_ARM") && !snapshot.workingLimb("RIGHT_ARM"),
-                "Broken prosthesis treated as working");
-        System.out.println(
-                "PASS existing rules: page limits/Unicode, time labels and implant mappings (not"
-                        + " physiological integration)");
+
     }
 
     private static void targets() throws Exception {
         String bridge = "com/hanmoyun/dghcompat/";
         String health = "com/lastimp/dgh/common/capability/HealthCapability";
-        for (String owner : List.of("CompatBridge", "StasisPatients", "mixin/CorpseLifecycleMixin"))
+        for (String owner : List.of("StasisPatients", "mixin/CorpseLifecycleMixin"))
             require(calls(bridge + owner, null, health, "update") == 0, owner + " advances physiology outside the DGH tick");
-        require(calls(bridge + "CompatBridge", null, health, "SYNIfDirty") == 1,
-                "Surgery must still synchronise changes");
+        String menu = "com/lastimp/dgh/common/menu/HealthMenu";
+        require(calls(menu, "broadcastChanges", "com/lastimp/dgh/compact/organBridge/OrganSurgeryPlan", "canContinue") == 1,
+                "Native surgery plan guard changed");
+        require(calls(menu, "clicked", menu, "incisionOpen") >= 1
+                        && calls(menu, "quickMoveStack", menu, "incisionOpen") == 1,
+                "Native slot operation no longer checks the open incision");
+        require(calls(bridge + "TreatmentScene", null, menu, "setOrganView") == 1
+                        && calls(bridge + "treatment/TreatmentService", null, menu, "setOrganView") == 1,
+                "Both sides must bind the selected native organ view");
         String pb = "com/vicmatskiv/pointblank/";
         String gun = pb + "item/GunItem";
         String renderer = pb + "client/render/GunItemRenderer";
@@ -189,13 +150,13 @@ public final class BridgeChecks {
         require(calls(clone, "addAdditionalSaveData", "net/minecraft/world/item/ItemStack", "save") == 1
                         && calls(clone, "readAdditionalSaveData", "net/minecraft/world/item/ItemStack", "parseOptional") == 1,
                 "Ground clone must persist the original bag components");
-        System.out.println("PASS medical tick ownership, surgery sync and clone bag persistence hooks");
+        System.out.println("PASS medical tick ownership, native organ menu calls and clone bag persistence hooks");
         require(calls("net/minecraft/client/renderer/entity/LivingEntityRenderer", "render",
                         "net/minecraft/client/model/EntityModel", "renderToBuffer") == 1,
                 "Combat arm mask must cover the actual model draw");
-        require(calls("com/lastimp/dgh/common/event/eventHandler/PlayerEventHandler", "lambda$onPlayerRespawn$0",
-                        "com/lastimp/dgh/common/capability/HealthCapability", "deserialize") == 1,
-                "DGH respawn record reader changed");
+        require(calls("com/lastimp/dgh/common/event/eventHandler/PlayerEventHandler", null,
+                        health, "respawnDeserializeNBT") == 1,
+                "DGH must restore its own death record");
         require(calls("com/raiiiden/ragdollified/client/ClientRagdollRenderer", "renderPlayerRagdoll",
                         "com/raiiiden/ragdollified/client/ClientRagdollRenderer", "findPlayerEntity") == 1,
                 "Ragdoll player model lookup changed");

@@ -1,20 +1,20 @@
 # DGH Compatibility Bridge (DGH 模组兼容桥)
 
 [![Minecraft 1.21.1](https://img.shields.io/badge/Minecraft-1.21.1-brightgreen.svg)](https://minecraft.net/)
-[![NeoForge 21.1.230](https://img.shields.io/badge/NeoForge-21.1.230-orange.svg)](https://neoforged.net/)
+[![NeoForge 21.1.244](https://img.shields.io/badge/NeoForge-21.1.244-orange.svg)](https://neoforged.net/)
 [![Java 21](https://img.shields.io/badge/Java-21-blue.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-LGPL--3.0-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
 
-[English](#english) | [中文说明](#中文说明) | [2.4.58 release notes · 更新说明](https://github.com/1HanMoyun1/dgh-compat/releases/tag/v2.4.58)
+[English](#english) | [中文说明](#中文说明) | [2.4.59 release notes · 更新说明](https://github.com/1HanMoyun1/dgh-compat/releases/tag/v2.4.59)
 
 ---
 
 ## English
 
 ### Introduction
-**DGH Compatibility Bridge** (`dgh_cybernetics_compat`) is a Minecraft NeoForge (1.21.1) integration mod designed to seamlessly bridge **DGH (Doctor, General Hospital)** medical mechanics with multiple popular gameplay, cyberware, physics, and interaction mods.
+**DGH Compatibility Bridge** (`dgh_cybernetics_compat`) is a Minecraft NeoForge (1.21.1) integration mod designed to seamlessly bridge **DGH (Doctor, General Hospital)** medical mechanics with multiple popular gameplay, physics, and interaction mods.
 
-It provides synchronized body part damage, limb amputation/transplantation, cyberware surgery integration, stretcher transportation, stasis/corpse management, physics ragdolls, and automated medical record keeping.
+It provides synchronized body part damage, limb amputation/transplantation, stretcher transportation, stasis/corpse management, physics ragdolls, and automated medical record keeping.
 
 ---
 
@@ -28,9 +28,8 @@ It provides synchronized body part damage, limb amputation/transplantation, cybe
 
 ### Key Features & Integrations
 
-#### 1. 🏥 Cyberware & Surgical Bed Integration (Create Cybernetics)
-- **Bedside Cyberware Management**: Surgery bed UI allows direct inspection and installation/removal of cybernetic limbs, neural implants, organs, and internal chips.
-- **Anatomy & Amputation Sync**: Cybernetics installation respects DGH body part integrity (head, torso, limbs). Amputated limbs dynamically disable associated cyberware slots.
+#### 1. 🏥 Bedside surgery
+- **Patient organ slots** show the selected patient’s DGH organs.
 - **Cinematic Surgery**: Supports cinematic interaction modes during surgery and medical checkups.
 
 #### 2. 🚑 Emergency Medical Equipment & Scanners
@@ -61,21 +60,19 @@ It provides synchronized body part damage, limb amputation/transplantation, cybe
 | Mod | Compatibility Description |
 |---|---|
 | **[DGH (Don't Get Hurt / 无伤大雅)](https://www.curseforge.com/minecraft/mc-mods/dont-get-hurt)** | Core medical system, body part vitality, wound & bleeding mechanics. |
-| **[Create Cybernetics](https://www.curseforge.com/minecraft/mc-mods/cybernetics)** | Surgery bed integration, limb/organ replacement, humanity & integrity stats. |
 | **[Player Corpses](https://www.curseforge.com/minecraft/mc-mods/player-corpses)** | Native corpse storage, DGH health snapshot persistence, relic inspection (`F`). |
 | **[Carry On](https://www.curseforge.com/minecraft/mc-mods/carry-on)** | Hand-carrying downed players and wrapped corpse bags. |
 | **[Ragdollified](https://www.curseforge.com/minecraft/mc-mods/ragdollified) & Zarith** | Physics ragdoll sync for downed players and localized limb hitboxes. |
 | **[Point Blank (Vic's Point Blank)](https://www.curseforge.com/minecraft/mc-mods/vics-point-blank)** | Penetrating gunshot wounds & arm damage affecting firearm usage. |
 | **[Cinematic Interactions](https://www.curseforge.com/minecraft/mc-mods/cinematic-interactions)** | Immersive camera & interaction angles during medical operations. |
-| **[Cloth Config](https://www.curseforge.com/minecraft/mc-mods/cloth-config)** | In-game configuration GUI with search and input validation. |
 
 ---
 
 ### Installation & Configuration
 
-1. Place `dgh-compat-2.4.57.jar` into your Minecraft `mods` folder.
-2. Install **DGH**. For the configuration screen provided by DGH 1.3.3.20, also install **Cloth Config**.
-3. Optional companion mods (**Create Cybernetics**, **Player Corpses**, **Carry On**, **Ragdollified**, **Point Blank**) will be auto-detected and bridged if present.
+1. Place `dgh-compat-2.4.59.jar` into your Minecraft `mods` folder.
+2. Install **DGH 1.3.4.2** and **NeoForge 21.1.244** for Minecraft 1.21.1. DGH handles cyberware surgery and the optional Cloth Config screen.
+3. Optional companion mods (**Player Corpses**, **Carry On**, **Ragdollified**, **Point Blank**) will be auto-detected and bridged if present.
 4. With Cloth Config installed, open the DGH entry in the mod list to access its settings.
 
 ---
@@ -112,23 +109,22 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 ### 简介
 **DGH 模组兼容桥** (`dgh_cybernetics_compat`) 是一款针对 Minecraft NeoForge (1.21.1) 开发的综合医疗与机制兼容模组。
 
-本模组旨在将 **DGH（医生，综合医院）** 核心的生理损伤、部位生命值、伤口自愈及治疗体系，与义体改装、物理布娃娃、玩家尸体、担架运输及枪械失能等多种玩法模组无缝连接。
+本模组旨在将 **DGH（医生，综合医院）** 核心的生理损伤、部位生命值、伤口自愈及治疗体系，与物理布娃娃、玩家尸体、担架运输及枪械失能等多种玩法模组无缝连接。
 
 ---
 
 ### 语言与国际化支持
 
 #### 🌐 双语完全支持
-- **完整本地化**：模组内所有 **GUI 界面、快捷键、系统提示、设备诊断、扫描仪报告、手术说明及 Cloth Config 配置项** 均已提供完整的 **简体中文 (`zh_cn`)** 与 **英文 (`en_us`)** 双语翻译。
+- **完整本地化**：模组内所有 **GUI 界面、快捷键、系统提示、设备诊断、扫描仪报告、手术说明** 均已提供完整的 **简体中文 (`zh_cn`)** 与 **英文 (`en_us`)** 双语翻译。
 - **服务端/客户端感知**：客户端提示信息使用 `Component.translatable` 动态加载语言包，无论在单人还是多人在线服务器中，均能根据各玩家客户端的语言设置自动呈现对应文本。床头病历本文本采用统一格式化生成，避免多人在线时的编码兼容问题。
 
 ---
 
 ### 核心功能与兼容特性
 
-#### 1. 🏥 义体改装与手术床联动 (Create Cybernetics)
-- **手术床交互**：在义体手术床上可直接查看并装卸患者的头部、躯干、四肢义肢及各类神经/内脏芯片。
-- **肢体缺失联动**：义体槽位严格遵循 DGH 的部位存续状态；部位截肢或缺失时将自动禁用并挂起对应义体。
+#### 1. 🏥 床边手术
+- **患者器官槽**显示当前患者所选部位的 DGH 器官。
 - **电影化视角**：支持在诊疗和手术过程中启用电影化交互视角。
 
 #### 2. 🚑 急救设备与医疗病历
@@ -159,13 +155,11 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 | 模组名称 | 兼容与联动说明 |
 |---|---|
 | **[DGH（无伤大雅 / Don't Get Hurt）](https://www.curseforge.com/minecraft/mc-mods/dont-get-hurt)** | 提供核心生理健康、器官/肢体损伤、出血自愈等基础医疗逻辑。 |
-| **[Create Cybernetics](https://www.curseforge.com/minecraft/mc-mods/cybernetics)** | 提供义体手术台/床联动、器官/义肢替换、人性值与数据完整性显示。 |
 | **[Player Corpses](https://www.curseforge.com/minecraft/mc-mods/player-corpses)** | 原生尸体容器对接、DGH 健康快照持久化、`F` 键遗物查看。 |
 | **[Carry On](https://www.curseforge.com/minecraft/mc-mods/carry-on)** | 支持双手抱起倒地玩家及已封袋的尸体。 |
 | **[Ragdollified](https://www.curseforge.com/minecraft/mc-mods/ragdollified) & Zarith** | 倒地实体物理布娃娃同步、物理旋转肢体精准受击箱。 |
 | **[Point Blank（Vic's Point Blank）](https://www.curseforge.com/minecraft/mc-mods/vics-point-blank)** | 贯穿伤弹着点判定、手臂失能影响持枪与换弹。 |
 | **[Cinematic Interactions](https://www.curseforge.com/minecraft/mc-mods/cinematic-interactions)** | 诊疗及手术过程中的电影化沉浸视角。 |
-| **[Cloth Config](https://www.curseforge.com/minecraft/mc-mods/cloth-config)** | 提供可视化配置菜单，支持实时搜索与数值合法性校验。 |
 
 ### 模组链接汇总
 
@@ -173,7 +167,6 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 |---|---|
 | DGH（无伤大雅） | https://www.curseforge.com/minecraft/mc-mods/dont-get-hurt |
 | Carry On | https://www.curseforge.com/minecraft/mc-mods/carry-on |
-| Create Cybernetics | https://www.curseforge.com/minecraft/mc-mods/cybernetics |
 | Cinematic Interactions | https://www.curseforge.com/minecraft/mc-mods/cinematic-interactions |
 | Vic's Point Blank | https://www.curseforge.com/minecraft/mc-mods/vics-point-blank |
 | Ragdollified | https://www.curseforge.com/minecraft/mc-mods/ragdollified |
@@ -182,9 +175,9 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 
 ### 安装与配置
 
-1. 将 `dgh-compat-2.4.57.jar` 放入 Minecraft 的 `mods` 文件夹中。
-2. 安装 **DGH**。如需 DGH 1.3.3.20 的可视化配置页，再安装 **Cloth Config**。
-3. 可选联动模组（**Create Cybernetics**、**Player Corpses**、**Carry On**、**Ragdollified**、**Point Blank** 等）在安装后会被模组自动识别并启用对应兼容逻辑。
+1. 将 `dgh-compat-2.4.59.jar` 放入 Minecraft 的 `mods` 文件夹中。
+2. 安装 Minecraft 1.21.1 对应的 **DGH 1.3.4.2** 和 **NeoForge 21.1.244**。义体手术和可选的 Cloth Config 配置界面由 DGH 本体提供。
+3. 可选联动模组（**Player Corpses**、**Carry On**、**Ragdollified**、**Point Blank** 等）在安装后会被模组自动识别并启用对应兼容逻辑。
 4. 安装 Cloth Config 后，可从模组列表的 DGH 条目打开配置页。
 
 ---
