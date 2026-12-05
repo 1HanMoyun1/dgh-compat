@@ -12,4 +12,4 @@ Minecraft 1.21.1 · NeoForge 21.1.244 · Java 21
 
 维护入口
 CompatMod 注册事件和可选集成。HealthMixin 绑定 DGH 病历。NeoSyncBags 和 PackedCloneEntity 管理克隆体从舱室、物品到地面实体的转换。布娃娃服务端逻辑在 integration/NativeRagdollBodies，客户端逻辑在 client/NativeRagdollClient。
-历版变更见 CHANGELOG 文件。游戏内渲染、多人交互和搬运手感需在实际模组组合中验证。
+历版变更见 changelogs/ 目录。游戏内渲染、多人交互和搬运手感需在实际模组组合中验证。

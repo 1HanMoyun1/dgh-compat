@@ -70,7 +70,7 @@ tasks.register('sourceBundle', Zip) {
     from(layout.projectDirectory) {
         include 'src/**', 'gradle/**', 'gradlew', 'gradlew.bat'
         include 'build.gradle', 'settings.gradle', 'build-local.cmd'
-        include '.editorconfig', '.gitignore', 'README.txt', 'CHANGELOG-*.txt'
+        include '.editorconfig', '.gitignore', 'README.txt', 'changelogs/**'
         include 'review/tests/**', 'libs/DEPENDENCIES.sha256'
     }
 }

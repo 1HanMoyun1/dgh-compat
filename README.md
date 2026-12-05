@@ -5,7 +5,7 @@
 [![Java 21](https://img.shields.io/badge/Java-21-blue.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-LGPL--3.0-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
 
-[English](#english) | [中文说明](#中文说明) | [2.4.59 release notes · 更新说明](https://github.com/1HanMoyun1/dgh-compat/releases/tag/v2.4.59)
+[English](#english) | [中文说明](#中文说明) | [2.4.59 release notes · 更新说明](https://github.com/1HanMoyun1/dgh-compat/releases/tag/v2.4.59) | [Changelog archive · 历史日志](changelogs/)
 
 ---
 
