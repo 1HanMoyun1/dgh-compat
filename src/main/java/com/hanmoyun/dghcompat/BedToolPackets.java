@@ -4,7 +4,6 @@ package com.hanmoyun.dghcompat;
 import com.lastimp.dgh.common.capability.HealthCapability;
 import com.lastimp.dgh.common.entry.register.ModItems;
 import com.lastimp.dgh.common.menu.HealthMenu;
-import com.lastimp.dgh.common.utils.Utils;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -23,6 +22,8 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import java.util.function.Consumer;
 
 final class BedToolPackets {
+    static final int REPORT = -2;
+    private static final java.util.Map<HealthMenu, BedReportSync> REPORTS = new java.util.WeakHashMap<>();
     static final int OXYGEN = 0, AUTOPULSE = 1, BOOK = 2, HEALTH = 3, BLOOD = 4;
     private static final int NATIVE_OXYGEN = 45, NATIVE_AUTOPULSE = 46;
     static Consumer<State> display = state -> {};
@@ -36,11 +37,17 @@ final class BedToolPackets {
 
     static boolean enabled(ServerPlayer doctor, int tool) {
         if (!(doctor.containerMenu instanceof HealthMenu menu)) return false;
+        if (REPORTS.containsKey(menu)) return BedReport.carries(doctor, tool);
         var enabled = SCANNERS.get(menu);
         if (enabled == null || !enabled.contains(tool)) return false;
         if (doctor.getInventory().contains(stack -> stack.is(scanner(tool)))) return true;
         enabled.remove(tool);
         return false;
+    }
+
+    static void closed(HealthMenu menu) {
+        REPORTS.remove(menu);
+        SCANNERS.remove(menu);
     }
 
     private BedToolPackets() {}
@@ -101,18 +108,34 @@ final class BedToolPackets {
                         (state, context) -> context.enqueueWork(() -> display.accept(state)));
     }
 
+    static void feedback(ServerPlayer player, int menu, String key) {
+        if (!(player.containerMenu instanceof HealthMenu current) || current.containerId != menu
+                || !REPORTS.containsKey(current) || !player.connection.hasChannel(State.TYPE)) return;
+        var tag = new CompoundTag();
+        tag.putString("result", key);
+        PacketDistributor.sendToPlayer(player, new State(menu, tag));
+    }
+
     private static void handle(ServerPlayer doctor, Action action) {
         if (!(doctor.containerMenu instanceof HealthMenu menu)
                 || menu.containerId != action.menu()
                 || !doctor.isAlive()
                 || doctor.isSpectator()) return;
-        LivingEntity patient = Utils.getLivingWithHealth(doctor.serverLevel(), menu.targetEntity);
-        if (patient == null || !patient.isAlive() || doctor.distanceToSqr(patient) > 36) return;
+        if (action.tool() < REPORT || action.tool() > BLOOD) return;
+        var sync = REPORTS.get(menu);
+        long tick = doctor.serverLevel().getGameTime();
+        if (action.tool() == REPORT && sync != null && !sync.poll(tick)) return;
+        LivingEntity patient = BedInteraction.activePatient(doctor, action.menu());
+        if (patient == null) {
+            if (action.tool() == REPORT && sync != null) doctor.closeContainer();
+            return;
+        }
+        if (action.tool() == REPORT && sync == null) {
+            sync = new BedReportSync();
+            sync.poll(tick);
+            REPORTS.put(menu, sync);
+        }
         var bed = CaseBook.bed(patient);
-        if (bed == null
-                || !(doctor.serverLevel().getBlockState(bed).getBlock()
-                        instanceof com.lastimp.dgh.common.block.OperatingBedBlock)
-                || !doctor.level().mayInteract(doctor, bed)) return;
         boolean cursor = !menu.getCarried().isEmpty();
         ItemStack held = cursor ? menu.getCarried() : doctor.getMainHandItem();
         if (action.tool() == HEALTH || action.tool() == BLOOD) {
@@ -143,7 +166,7 @@ final class BedToolPackets {
             }
             menu.broadcastChanges();
         }
-        sendState(doctor, menu, patient, bed);
+        sendState(doctor, menu, patient, bed, action.tool());
     }
 
     private static void equipment(
@@ -188,16 +211,26 @@ final class BedToolPackets {
             ServerPlayer doctor,
             HealthMenu menu,
             LivingEntity patient,
-            net.minecraft.core.BlockPos bed) {
+            net.minecraft.core.BlockPos bed, int tool) {
         if (!doctor.connection.hasChannel(State.TYPE)) return;
         var tag = new CompoundTag();
-        tag.putBoolean("health", enabled(doctor, HEALTH));
-        tag.putBoolean("blood", enabled(doctor, BLOOD));
-        tag.putBoolean("wrapped", StasisPatients.wrapped(patient));
+        if (tool == REPORT) {
+            tag.put("report", BedReport.examine(doctor, patient));
+        } else {
+            if (tool >= OXYGEN && tool <= BOOK) tag.putInt("tool", tool);
+            tag.putBoolean("health", enabled(doctor, HEALTH));
+            tag.putBoolean("blood", enabled(doctor, BLOOD));
+            tag.putBoolean("wrapped", StasisPatients.wrapped(patient));
+        }
         save(tag, "oxygen", menu.getSlot(NATIVE_OXYGEN).getItem(), patient);
         save(tag, "pulse", menu.getSlot(NATIVE_AUTOPULSE).getItem(), patient);
-        var book = CaseBook.placedBook(patient.level(), bed);
-        if (!book.isEmpty()) tag.putBoolean("book", true);
+        if (CaseBook.hasBook(patient.level(), bed)) tag.putBoolean("book", true);
+        var sync = REPORTS.get(menu);
+        if (sync != null) {
+            if (tool == REPORT) {
+                if (!sync.shouldSend(doctor.serverLevel().getGameTime(), tag)) return;
+            } else sync.invalidate();
+        }
         PacketDistributor.sendToPlayer(doctor, new State(menu.containerId, tag));
     }
 

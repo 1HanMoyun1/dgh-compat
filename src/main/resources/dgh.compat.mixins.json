@@ -4,6 +4,7 @@
   "package": "com.hanmoyun.dghcompat.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "OperatingBedUseMixin",
     "AvailableHandMixin",
     "PointBlankGunMixin",
     "PointBlankGripAccess",
@@ -44,6 +45,7 @@
     "StasisSurgeryMixin"
   ],
   "client": [
+    "ClothPriorityMixin",
     "CombatBodyRenderMixin",
     "HeldArmItemMixin",
     "PointBlankReloadMixin",

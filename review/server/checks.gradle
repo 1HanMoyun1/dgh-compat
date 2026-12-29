@@ -1,0 +1,24 @@
+// Only loaded with -PbridgeServerTests. Run the production JAR in a disposable server.
+sourceSets {
+    serverChecks {
+        java.srcDir 'review/server/java'
+        resources.srcDir 'review/server/resources'
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+def fixture = tasks.register('serverChecksJar', Jar) {
+    from sourceSets.serverChecks.output
+    archiveFileName = 'bridge-server-checks.jar'
+    destinationDirectory = layout.buildDirectory.dir('fixtures')
+}
+def serverDir = layout.buildDirectory.dir('bridgeServer')
+def prepareMods = tasks.register('stageServerMods', Sync) {
+    into serverDir.map { it.dir('mods') }
+    from tasks.named('jar'), fixture, providers.gradleProperty('dghJar').getOrElse('libs/dgh-1.3.4.2-NeoForge-1.21.1.jar')
+}
+neoForge.runs.create('bridgeServer') {
+    type = 'gameTestServer'
+    gameDirectory = serverDir
+    systemProperty 'neoforge.enabledGameTestNamespaces', 'minecraft'
+}
+tasks.matching { it.name == 'runBridgeServer' }.configureEach { dependsOn prepareMods }

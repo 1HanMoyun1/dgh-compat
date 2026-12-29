@@ -95,24 +95,26 @@ public final class NeoSyncBags {
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         var held = event.getItemStack();
         boolean packing = held.is(ModItems.STASIS_BAG.get());
-        boolean carrying = held.isEmpty() && com.hanmoyun.dghcompat.CarrySupport.carrying(event.getEntity());
-        if ((!packing && !held.is(PACKED) && !carrying) || event.getUseBlock() == TriState.FALSE
+        if ((!packing && !held.is(PACKED) && !held.isEmpty()) || event.getUseBlock() == TriState.FALSE
                 || event.getUseItem() == TriState.FALSE) return;
         var level = event.getLevel();
         var pos = event.getPos();
         var state = level.getBlockState(pos);
         var block = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        if (!block.getNamespace().equals("neosync")
-                || !(block.getPath().equals("shell_constructor") || block.getPath().equals("shell_storage"))
-                || !state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+        if (!NeoSyncChambers.supports(block) || !state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
             if (held.is(PACKED)) placeOnGround(event, held);
             return;
         }
         if (state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
         var chamber = level.getBlockEntity(pos);
         if (!(chamber instanceof NeoSyncChamberAccess access) || !level.getBlockState(pos).is(state.getBlock())) return;
-        PackedCloneEntity carried = carrying ? com.hanmoyun.dghcompat.CarryOnIntegration.carriedClone(event.getEntity()) : null;
-        if (carrying && carried == null) return;
+        // Empty-hand clicks outside a compatible chamber never need a Carry On lookup.
+        PackedCloneEntity carried = null;
+        if (held.isEmpty()) {
+            if (!com.hanmoyun.dghcompat.CarrySupport.loaded()) return;
+            carried = com.hanmoyun.dghcompat.CarryOnIntegration.carriedClone(event.getEntity());
+            if (carried == null) return;
+        }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
         if (level.isClientSide()) return;

@@ -37,11 +37,12 @@ public final class CompatMod {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(GroundTreatment::logout);
         bus.addListener(CaseBookPackets::register);
         container.registerConfig(ModConfig.Type.COMMON, CONFIG);
+        container.registerConfig(ModConfig.Type.CLIENT, BedPreferences.SPEC, "dgh-compat-client.toml");
+        bus.addListener(BedInteraction::register);
         if (ModList.get().isLoaded("cinematic")) {
-            bus.addListener(BedInteraction::register);
             bus.addListener(
                     (FMLCommonSetupEvent event) ->
-                            event.enqueueWork(BedInteraction::registerStation));
+                            event.enqueueWork(BedInteraction.CinematicStation::registerStation));
         }
     }
 }

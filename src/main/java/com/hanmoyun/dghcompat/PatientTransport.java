@@ -61,6 +61,19 @@ public final class PatientTransport {
             cancelEntity(event);
             return;
         }
+        if (!player.isShiftKeyDown() && target instanceof LivingEntity patient
+                && !(patient.getVehicle() instanceof StretcherEntity)
+                && !com.hanmoyun.dghcompat.corpse.Corpses.isCorpse(patient)
+                && !(patient instanceof com.hanmoyun.dghcompat.integration.PackedCloneEntity)) {
+            var pos = CaseBook.bed(patient);
+            if (pos != null && player.level().getBlockState(pos).getBlock() instanceof OperatingBedBlock) {
+                cancelEntity(event);
+                if (player instanceof ServerPlayer doctor && event.getHand() == InteractionHand.MAIN_HAND
+                        && doctor.canInteractWithEntity(patient, 0) && !HealthCapability.isDown(doctor))
+                    BedInteraction.openPatient(doctor, pos, patient);
+                return;
+            }
+        }
         if (target instanceof LivingEntity injured
                 && event.getHand() == InteractionHand.MAIN_HAND
                 && StasisPatients.freeInjured(injured, player)) {
@@ -111,7 +124,10 @@ public final class PatientTransport {
                     stretcher.getPersistentData().putBoolean(RETURNED, true);
                     refund(player);
                 }
-                openTreatment((ServerPlayer) player, bed(stretcher));
+                var patient = stretcher.getPatient();
+                if (patient != null && !com.hanmoyun.dghcompat.corpse.Corpses.isCorpse(patient))
+                    BedInteraction.openPatient((ServerPlayer) player, bed(stretcher), patient);
+                else openTreatment((ServerPlayer) player, bed(stretcher));
             } else {
                 if (stretcher.getPatient() == null) release(stretcher, player);
                 else if (controller(stretcher) != null && controller(stretcher) != player)
@@ -245,8 +261,8 @@ public final class PatientTransport {
             return true;
         if (CaseBook.place(player, head)) return true;
         if (CarrySupport.toBed(player, head)) return true;
-        var carriers = level.getEntitiesOfClass(StretcherEntity.class, new AABB(head).inflate(3));
         if (player.isShiftKeyDown()) {
+            var carriers = level.getEntitiesOfClass(StretcherEntity.class, new AABB(head).inflate(3));
             for (var carrier : carriers)
                 if (head.equals(bed(carrier))) {
                     release(carrier, player);
@@ -279,6 +295,7 @@ public final class PatientTransport {
         var carrier = dragged.getFirst();
         var patient = carrier.getPatient();
         if (patient == null || !patient.isAlive() || HealthCapability.isDown(player)) return true;
+        var carriers = level.getEntitiesOfClass(StretcherEntity.class, new AABB(head).inflate(3));
         boolean occupied = carriers.stream().anyMatch(other -> head.equals(bed(other)));
         occupied |=
                 !level.getEntitiesOfClass(
@@ -420,31 +437,24 @@ public final class PatientTransport {
     }
 
     public static void openTreatment(ServerPlayer player, BlockPos bed) {
-        for (var carrier :
-                player.level()
-                        .getEntitiesOfClass(StretcherEntity.class, new AABB(bed).inflate(3))) {
-            if (bed.equals(bed(carrier)) && carrier.getPatient() != null) {
-                if (com.hanmoyun.dghcompat.corpse.Corpses.blocksTreatment(carrier.getPatient())) {
-                    StasisPatients.notify(player, "remove_bag");
-                    return;
-                }
-                if (TreatmentLock.active(carrier.getPatient())) {
-                    StasisPatients.notify(player, "locked");
-                    return;
-                }
-            }
+        if (net.neoforged.fml.ModList.get().isLoaded("cinematic")
+                && player.connection.hasChannel(BedPackets.Open.TYPE)) {
+            BedInteraction.open(player, bed);
+            return;
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("cinematic")) BedInteraction.open(player, bed);
-        else {
-            for (var carrier :
-                    player.level()
-                            .getEntitiesOfClass(StretcherEntity.class, new AABB(bed).inflate(3))) {
-                if (bed.equals(bed(carrier)) && carrier.getPatient() != null) {
-                    com.lastimp.dgh.common.menu.MenuOpenWrapper.openHealthMenu(
-                            player, carrier.getPatient().getUUID(), false);
-                    break;
-                }
+        for (var carrier : player.level().getEntitiesOfClass(
+                StretcherEntity.class, new AABB(bed).inflate(3))) {
+            var patient = carrier.getPatient();
+            if (patient == null || !bed.equals(bed(carrier))) continue;
+            if (com.hanmoyun.dghcompat.corpse.Corpses.blocksTreatment(patient)) {
+                StasisPatients.notify(player, "remove_bag");
+            } else if (TreatmentLock.active(patient)) {
+                StasisPatients.notify(player, "locked");
+            } else {
+                com.lastimp.dgh.common.menu.MenuOpenWrapper.openHealthMenu(
+                        player, patient.getUUID(), false);
             }
+            return;
         }
     }
 

@@ -44,21 +44,26 @@ public final class BedInteraction {
             BlockPos bed, HealthMenu menu, Pose previousPose, boolean noGravity) {}
 
     private static final Map<ServerPlayer, SelfTreatment> SELF_TREATMENT = new WeakHashMap<>();
+    // HealthMenu is also used away from beds. Only bed menus accept scene actions.
+    private static final Map<HealthMenu, BlockPos> BED_MENUS = new WeakHashMap<>();
     static Consumer<BedPackets.Position> clientPose = packet -> {};
     static BiConsumer<BlockPos, Integer> openScene = (pos, menuId) -> {};
 
     private BedInteraction() {}
 
-    static void registerStation() {
-        AddonStations.register(
-                new AddonStations.Definition(
-                        BED,
-                        BED,
-                        HealthMenu.class,
-                        state -> {
-                            var facing = state.getValue(OperatingBedBlock.FACING);
-                            return List.of(facing.getClockWise(), facing.getCounterClockWise());
-                        }));
+    // Loading the shared bed packet handler must not resolve Cinematic classes.
+    static final class CinematicStation {
+        static void registerStation() {
+            AddonStations.register(
+                    new AddonStations.Definition(
+                            BED,
+                            BED,
+                            HealthMenu.class,
+                            state -> {
+                                var facing = state.getValue(OperatingBedBlock.FACING);
+                                return List.of(facing.getClockWise(), facing.getCounterClockWise());
+                            }));
+        }
     }
 
     static void register(RegisterPayloadHandlersEvent event) {
@@ -79,7 +84,8 @@ public final class BedInteraction {
                         (packet, context) ->
                                 context.enqueueWork(
                                         () -> {
-                                            if (context.player() instanceof ServerPlayer doctor)
+                                            if (context.player() instanceof ServerPlayer doctor
+                                                    && activeBed(doctor, packet.menuId()))
                                                 TreatmentService.organMode(
                                                         doctor,
                                                         packet.menuId(),
@@ -92,9 +98,10 @@ public final class BedInteraction {
                         (packet, context) ->
                                 context.enqueueWork(
                                         () -> {
-                                            if (context.player() instanceof ServerPlayer player)
-                                                TreatmentService.treat(
-                                                        player, packet.menuId(), packet.part());
+                                            if (context.player() instanceof ServerPlayer player
+                                                    && activeBed(player, packet.menuId()))
+                                                BedToolPackets.feedback(player, packet.menuId(),
+                                                        TreatmentService.treat(player, packet.menuId(), packet.part()));
                                         }))
                 .playToClient(
                         BedPackets.Position.TYPE,
@@ -106,6 +113,22 @@ public final class BedInteraction {
                         (packet, context) ->
                                 context.enqueueWork(
                                         () -> openScene.accept(packet.pos(), packet.menuId())));
+    }
+
+    private static boolean activeBed(ServerPlayer doctor, int id) {
+        return activePatient(doctor, id) != null;
+    }
+
+    static LivingEntity activePatient(ServerPlayer doctor, int id) {
+        if (!(doctor.containerMenu instanceof HealthMenu menu) || menu.containerId != id) return null;
+        var head = BED_MENUS.get(menu);
+        var level = doctor.serverLevel();
+        var patient = com.lastimp.dgh.common.utils.Utils.getLivingWithHealth(level, menu.targetEntity);
+        return head != null && patient != null && patient.isAlive()
+                && head.equals(CaseBook.bed(patient)) && doctor.distanceToSqr(patient) <= 36
+                && level.isLoaded(head) && level.mayInteract(doctor, head)
+                && level.getBlockState(head).getBlock() instanceof OperatingBedBlock
+                && doctor.distanceToSqr(head.getCenter()) <= 36 ? patient : null;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -145,6 +168,7 @@ public final class BedInteraction {
                 || !level.mayInteract(doctor, head)
                 || !(level.getBlockState(head).getBlock() instanceof OperatingBedBlock)) return;
 
+        if (SELF_TREATMENT.containsKey(doctor)) return;
         var occupants =
                 level.getEntitiesOfClass(
                         LivingEntity.class,
@@ -163,31 +187,58 @@ public final class BedInteraction {
                                                         && SELF_TREATMENT.containsKey(player)
                                                         && head.equals(
                                                                 SELF_TREATMENT.get(player).bed())));
-        for (var carrier :
-                level.getEntitiesOfClass(
-                        com.lastimp.dgh.common.entity.StretcherEntity.class,
-                        new AABB(head).inflate(3)))
-            if (head.equals(PatientTransport.bed(carrier))
-                    && carrier.getPatient() != null
-                    && !occupants.contains(carrier.getPatient()))
-                occupants.add(carrier.getPatient());
+        // The first match wins. Only search for a docked carrier when the patient
+        // was outside the first query (e.g. a stretcher with an offset passenger).
+        if (occupants.isEmpty()) {
+            for (var carrier : level.getEntitiesOfClass(
+                    com.lastimp.dgh.common.entity.StretcherEntity.class, new AABB(head).inflate(3))) {
+                var passenger = carrier.getPatient();
+                if (passenger != null && passenger.isAlive() && head.equals(PatientTransport.bed(carrier))) {
+                    occupants.add(passenger);
+                    break;
+                }
+            }
+        }
         LivingEntity patient = occupants.isEmpty() ? doctor : occupants.getFirst();
-        if (!HealthCapability.has(patient)) return;
+        begin(doctor, head, patient, false);
+    }
+
+    // Use the exact passenger that was clicked. A stale click must never start self-treatment.
+    static void openPatient(ServerPlayer doctor, BlockPos pos, LivingEntity patient) {
+        var level = doctor.serverLevel();
+        if (!doctor.isAlive() || doctor.isSpectator() || !patient.isAlive()
+                || patient.level() != level || !pos.equals(CaseBook.bed(patient))
+                || !level.isLoaded(pos) || !level.mayInteract(doctor, pos)
+                || !(level.getBlockState(pos).getBlock() instanceof OperatingBedBlock)
+                || doctor.distanceToSqr(patient) > 36 || doctor.distanceToSqr(pos.getCenter()) > 36
+                || SELF_TREATMENT.containsKey(doctor)) return;
+        begin(doctor, head(pos, level.getBlockState(pos)), patient, true);
+    }
+
+    private static void begin(ServerPlayer doctor, BlockPos head, LivingEntity patient, boolean entityClick) {
+        var level = doctor.serverLevel();
+        if (!HealthCapability.has(patient)) {
+            doctor.displayClientMessage(net.minecraft.network.chat.Component.translatable("dghcompat.tools.patient"), true);
+            return;
+        }
         if (com.hanmoyun.dghcompat.corpse.Corpses.blocksTreatment(patient)) {
-            StasisPatients.notify(doctor, "remove_bag");
+            doctor.displayClientMessage(net.minecraft.network.chat.Component.translatable("dghcompat.stasis.remove_bag"), true);
             return;
         }
         if (TreatmentLock.active(patient)) {
-            StasisPatients.notify(doctor, "locked");
+            doctor.displayClientMessage(net.minecraft.network.chat.Component.translatable("dghcompat.stasis.locked"), true);
             return;
         }
-        SelfTreatment active = SELF_TREATMENT.get(doctor);
-        if (active != null) return;
         if (doctor.containerMenu != doctor.inventoryMenu) doctor.closeContainer();
 
         HealthCapability.getAndApply(patient, health -> health.setNearBedTick(40));
+        boolean bridge = doctor.connection.hasChannel(BedPackets.Open.TYPE);
+        if (bridge && entityClick)
+            PacketDistributor.sendToPlayer(doctor, new BedPackets.Open(head, BedPackets.Open.PREPARE));
         MenuOpenWrapper.openHealthMenu(doctor, patient.getUUID(), false);
-        if (doctor.containerMenu instanceof HealthMenu menu) {
+        if (!bridge) return;
+        if (doctor.containerMenu instanceof HealthMenu menu && patient.getUUID().equals(menu.targetEntity)) {
+            BED_MENUS.put(menu, head.immutable());
             if (patient == doctor) {
                 if (doctor.isSleeping()) doctor.stopSleepInBed(true, true);
                 doctor.stopRiding();
@@ -209,7 +260,7 @@ public final class BedInteraction {
 
     @SubscribeEvent
     public static void hold(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || SELF_TREATMENT.isEmpty()) return;
         var treatment = SELF_TREATMENT.get(player);
         if (treatment == null) return;
         var state = player.level().getBlockState(treatment.bed());
@@ -249,7 +300,11 @@ public final class BedInteraction {
     @SubscribeEvent
     public static void closed(PlayerContainerEvent.Close event) {
         if (event.getEntity() instanceof ServerPlayer player
-                && event.getContainer() instanceof HealthMenu) wake(player);
+                && event.getContainer() instanceof HealthMenu menu) {
+            BED_MENUS.remove(menu);
+            BedToolPackets.closed(menu);
+            wake(player);
+        }
     }
 
     @SubscribeEvent

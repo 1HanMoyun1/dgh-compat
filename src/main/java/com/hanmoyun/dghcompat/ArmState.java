@@ -74,7 +74,7 @@ public final class ArmState {
         return arm.available(health);
     }
 
-    private static int current(Player player) {
+    public static int current(Player player) {
         if (player.level().isClientSide() && player.getPersistentData().contains(TRACKED))
             return player.getPersistentData().getInt(TRACKED);
         return flags(player);
@@ -86,13 +86,21 @@ public final class ArmState {
     }
 
     public static boolean visible(Player player, HumanoidArm arm) {
-        return (current(player) & (arm == HumanoidArm.LEFT ? ARM_VISIBLE_LEFT : ARM_VISIBLE_RIGHT))
+        return visible(current(player), arm);
+    }
+
+    public static boolean visible(int flags, HumanoidArm arm) {
+        return (flags & (arm == HumanoidArm.LEFT ? ARM_VISIBLE_LEFT : ARM_VISIBLE_RIGHT))
                 != 0;
     }
 
     /** True unless the synced flags mark this leg (and its pants/armor layer) as hidden. */
     public static boolean visibleLeg(Player player, HumanoidArm arm) {
-        return (current(player) & (arm == HumanoidArm.LEFT ? LEG_HIDDEN_LEFT : LEG_HIDDEN_RIGHT))
+        return visibleLeg(current(player), arm);
+    }
+
+    public static boolean visibleLeg(int flags, HumanoidArm arm) {
+        return (flags & (arm == HumanoidArm.LEFT ? LEG_HIDDEN_LEFT : LEG_HIDDEN_RIGHT))
                 == 0;
     }
 

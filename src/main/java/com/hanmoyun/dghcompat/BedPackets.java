@@ -78,6 +78,8 @@ final class BedPackets {
     }
 
     record Open(BlockPos pos, int menuId) implements CustomPacketPayload {
+        // Entity clicks have no use-block event for Diegesis to observe.
+        static final int PREPARE = -1;
         static final Type<Open> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(CompatMod.ID, "treat_scene"));
         static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC =

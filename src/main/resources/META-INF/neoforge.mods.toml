@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="dgh_cybernetics_compat"
-version="2.4.59"
+version="2.4.62"
 displayName="DGH Integrations"
 authors="LASTiMP; HanMoyun"
 description="Modular DGH for Minecraft 1.21.1"
@@ -41,12 +41,7 @@ versionRange="[2.2.6,2.3)"
 ordering="AFTER"
 side="BOTH"
 
-[[dependencies.dgh_cybernetics_compat]]
-modId="zarith"
-type="optional"
-versionRange="[0.3.0]"
-ordering="AFTER"
-side="BOTH"
+# Ragdollified declares its own required Zarith version. The bridge uses only Ragdollified APIs.
 [[dependencies.dgh_cybernetics_compat]]
 modId="ragdollified"
 type="optional"
@@ -74,3 +69,10 @@ type="optional"
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
+
+[[dependencies.dgh_cybernetics_compat]]
+modId="diegesis"
+type="optional"
+versionRange="[1.0.0-beta.37,)"
+ordering="AFTER"
+side="CLIENT"

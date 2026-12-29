@@ -75,10 +75,10 @@ public final class CaseBook {
                 : player.containerMenu.getCarried();
     }
 
-    public static ItemStack placedBook(Level level, BlockPos head) {
+    static boolean hasBook(Level level, BlockPos head) {
         for (var display : books(level, head))
-            return ((CaseItemDisplayAccess) display).caseGetItem().copy();
-        return ItemStack.EMPTY;
+            if (!((CaseItemDisplayAccess) display).caseGetItem().isEmpty()) return true;
+        return false;
     }
 
     public static boolean place(ServerPlayer player, BlockPos head) {

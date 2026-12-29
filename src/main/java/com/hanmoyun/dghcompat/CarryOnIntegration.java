@@ -39,8 +39,10 @@ public final class CarryOnIntegration {
 
     public static PackedCloneEntity carriedClone(Player player) {
         var carry = CarryOnDataManager.getCarryData(player);
-        if (!carry.isCarrying(CarryOnData.CarryType.ENTITY)
-                || !"dgh_cybernetics_compat:packed_clone".equals(carry.getNbt().getCompound("entity").getString("id"))) return null;
+        if (!carry.isCarrying(CarryOnData.CarryType.ENTITY)) return null;
+        // Carry On exposes the payload directly. Only read the id, never mutate the live tag.
+        var entity = carry.getContentNbt();
+        if (entity == null || !(CompatMod.ID + ":packed_clone").equals(entity.getString("id"))) return null;
         return carry.getEntity(player.level()) instanceof PackedCloneEntity clone ? clone : null;
     }
 

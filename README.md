@@ -5,14 +5,14 @@
 [![Java 21](https://img.shields.io/badge/Java-21-blue.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-LGPL--3.0-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
 
-[English](#english) | [中文说明](#中文说明) | [2.4.59 release notes · 更新说明](https://github.com/1HanMoyun1/dgh-compat/releases/tag/v2.4.59) | [Changelog archive · 历史日志](changelogs/)
+[English](#english) | [中文说明](#中文说明) | [2.4.62 release notes · 更新说明](https://github.com/1HanMoyun1/dgh-compat/releases/tag/v2.4.62) | [Changelog archive · 历史日志](changelogs/)
 
 ---
 
 ## English
 
 ### Introduction
-**DGH Compatibility Bridge** (`dgh_cybernetics_compat`) is a Minecraft NeoForge (1.21.1) integration mod designed to seamlessly bridge **DGH (Doctor, General Hospital)** medical mechanics with multiple popular gameplay, physics, and interaction mods.
+**DGH Compatibility Bridge** (`dgh_cybernetics_compat`) is a Minecraft NeoForge (1.21.1) integration mod designed to seamlessly bridge **DGH (Don't Get Hurt)** medical mechanics with multiple popular gameplay, physics, and interaction mods.
 
 It provides synchronized body part damage, limb amputation/transplantation, stretcher transportation, stasis/corpse management, physics ragdolls, and automated medical record keeping.
 
@@ -30,7 +30,8 @@ It provides synchronized body part damage, limb amputation/transplantation, stre
 
 #### 1. 🏥 Bedside surgery
 - **Patient organ slots** show the selected patient’s DGH organs.
-- **Cinematic Surgery**: Supports cinematic interaction modes during surgery and medical checkups.
+- **Diegesis** uses the same overhead view for self-care and other patients. Right-click the operating bed or its living patient. Examine a body part empty-handed or right-click with a medical item to treat it. Press **H** for the full DGH screen. Operating beds no longer allow vanilla sleep.
+- **Cinematic Interactions** retains its own camera. With both installed, choose under **DGH → Priority → Operating bed**. Cinematic is the default. With just one installed, the bridge selects it automatically.
 
 #### 2. 🚑 Emergency Medical Equipment & Scanners
 - **Bedside CPR & Ventilation**: Interactive slots for Emergency Resuscitation Bags and Automatic CPR units with real-time audio and status sync.
@@ -64,16 +65,18 @@ It provides synchronized body part damage, limb amputation/transplantation, stre
 | **[Carry On](https://www.curseforge.com/minecraft/mc-mods/carry-on)** | Hand-carrying downed players and wrapped corpse bags. |
 | **[Ragdollified](https://www.curseforge.com/minecraft/mc-mods/ragdollified) & Zarith** | Physics ragdoll sync for downed players and localized limb hitboxes. |
 | **[Point Blank (Vic's Point Blank)](https://www.curseforge.com/minecraft/mc-mods/vics-point-blank)** | Penetrating gunshot wounds & arm damage affecting firearm usage. |
+| **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis)** | Six body cards, equipment slots and automatic inventory scanning. Beta.37 needs NeoForge 21.1.253+. |
 | **[Cinematic Interactions](https://www.curseforge.com/minecraft/mc-mods/cinematic-interactions)** | Immersive camera & interaction angles during medical operations. |
 
 ---
 
 ### Installation & Configuration
 
-1. Place `dgh-compat-2.4.59.jar` into your Minecraft `mods` folder.
-2. Install **DGH 1.3.4.2** and **NeoForge 21.1.244** for Minecraft 1.21.1. DGH handles cyberware surgery and the optional Cloth Config screen.
+1. Place `dgh-compat-2.4.62.jar` into your Minecraft `mods` folder.
+2. Install **DGH 1.3.4.2** and **NeoForge 21.1.244+** for Minecraft 1.21.1. DGH handles cyberware surgery and the optional Cloth Config screen.
 3. Optional companion mods (**Player Corpses**, **Carry On**, **Ragdollified**, **Point Blank**) will be auto-detected and bridged if present.
-4. With Cloth Config installed, open the DGH entry in the mod list to access its settings.
+4. With Cloth Config installed, open DGH settings in the mod list. Without Cloth, set `priority.operatingBed` in `config/dgh-compat-client.toml` to `CINEMATIC` or `DIEGESIS`.
+5. In Diegesis, carry a health scanner for detailed findings or a blood analyzer for an independent blood report. Left-click the first three slots to place equipment or a book and quill. Right-click with an empty cursor to retrieve them.
 
 ---
 
@@ -81,7 +84,7 @@ It provides synchronized body part damage, limb amputation/transplantation, stre
 
 #### Requirements
 - **JDK 21**
-- **Gradle 8.x** (or wrapper `./gradlew`)
+- Included Gradle wrapper and the local dependencies listed in [README.txt](README.txt)
 
 #### Build Command
 ```bash
@@ -89,7 +92,8 @@ It provides synchronized body part damage, limb amputation/transplantation, stre
 build-local.cmd
 
 # Linux / macOS
-./gradlew clean assemble sourceBundle
+./gradlew clean assemble sourceBundle verifyBridge
+./gradlew -PbridgeServerTests runBridgeServer
 ```
 Output artifacts will be generated in `build/libs/` and `build/distributions/`.
 
@@ -125,7 +129,8 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 
 #### 1. 🏥 床边手术
 - **患者器官槽**显示当前患者所选部位的 DGH 器官。
-- **电影化视角**：支持在诊疗和手术过程中启用电影化交互视角。
+- **Diegesis** 下右键手术床或床上活体患者，进入统一俯视场景。空手右键部位检查，手持医疗用品右键治疗，按 **H** 进入完整健康面板。手术床禁用原版睡眠。
+- **电影化交互** 保留原有镜头。双装时从 **DGH → 优先级 → 手术床界面** 选择，默认使用电影化交互。只装一个时自动选择已安装的界面。
 
 #### 2. 🚑 急救设备与医疗病历
 - **床头急救设备**：手术床可挂载急救呼吸气囊与自动心肺复苏器，具备实时的音效与生理状态同步。
@@ -160,6 +165,7 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 | **[Ragdollified](https://www.curseforge.com/minecraft/mc-mods/ragdollified) & Zarith** | 倒地实体物理布娃娃同步、物理旋转肢体精准受击箱。 |
 | **[Point Blank（Vic's Point Blank）](https://www.curseforge.com/minecraft/mc-mods/vics-point-blank)** | 贯穿伤弹着点判定、手臂失能影响持枪与换弹。 |
 | **[Cinematic Interactions](https://www.curseforge.com/minecraft/mc-mods/cinematic-interactions)** | 诊疗及手术过程中的电影化沉浸视角。 |
+| **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis)** | 六部位检查、设备槽与背包自动检测。beta.37 需要 NeoForge 21.1.253+。 |
 
 ### 模组链接汇总
 
@@ -167,6 +173,7 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 |---|---|
 | DGH（无伤大雅） | https://www.curseforge.com/minecraft/mc-mods/dont-get-hurt |
 | Carry On | https://www.curseforge.com/minecraft/mc-mods/carry-on |
+| Diegesis | https://www.curseforge.com/minecraft/mc-mods/diegesis |
 | Cinematic Interactions | https://www.curseforge.com/minecraft/mc-mods/cinematic-interactions |
 | Vic's Point Blank | https://www.curseforge.com/minecraft/mc-mods/vics-point-blank |
 | Ragdollified | https://www.curseforge.com/minecraft/mc-mods/ragdollified |
@@ -175,10 +182,11 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 
 ### 安装与配置
 
-1. 将 `dgh-compat-2.4.59.jar` 放入 Minecraft 的 `mods` 文件夹中。
-2. 安装 Minecraft 1.21.1 对应的 **DGH 1.3.4.2** 和 **NeoForge 21.1.244**。义体手术和可选的 Cloth Config 配置界面由 DGH 本体提供。
+1. 将 `dgh-compat-2.4.62.jar` 放入 Minecraft 的 `mods` 文件夹中。
+2. 安装 Minecraft 1.21.1 对应的 **DGH 1.3.4.2** 和 **NeoForge 21.1.244+**。义体手术和可选的 Cloth Config 配置界面由 DGH 本体提供。
 3. 可选联动模组（**Player Corpses**、**Carry On**、**Ragdollified**、**Point Blank** 等）在安装后会被模组自动识别并启用对应兼容逻辑。
-4. 安装 Cloth Config 后，可从模组列表的 DGH 条目打开配置页。
+4. 安装 Cloth Config 后，可从模组列表的 DGH 条目打开配置页。没有 Cloth 时可在 `config/dgh-compat-client.toml` 中将 `priority.operatingBed` 设为 `CINEMATIC` 或 `DIEGESIS`。
+5. Diegesis 中，背包内的健康探测仪解锁详细症状，血液分析仪独立提供血液报告。将设备或书与笔左键放入底部前三格，清空光标后右键取回。
 
 ---
 
@@ -186,7 +194,7 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 
 #### 环境要求
 - **JDK 21**
-- **Gradle 8.x**（或使用工程自带的 `./gradlew`）
+- 工程自带的 Gradle Wrapper 和 [README.txt](README.txt) 中列出的本地依赖
 
 #### 构建命令
 ```bash
@@ -194,7 +202,8 @@ See the [LICENSE](LICENSE) file for the full text, or read it online at <https:/
 build-local.cmd
 
 # Linux / macOS
-./gradlew clean assemble sourceBundle
+./gradlew clean assemble sourceBundle verifyBridge
+./gradlew -PbridgeServerTests runBridgeServer
 ```
 构建产物将保存在 `build/libs/` 与 `build/distributions/` 目录下。
 

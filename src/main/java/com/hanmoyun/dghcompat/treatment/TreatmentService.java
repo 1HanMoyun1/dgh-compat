@@ -59,39 +59,38 @@ public final class TreatmentService {
                 });
     }
 
-    public static void treat(ServerPlayer doctor, int menuId, int partIndex) {
+    public static String treat(ServerPlayer doctor, int menuId, int partIndex) {
         if (!doctor.isAlive()
                 || doctor.isSpectator()
                 || !(doctor.containerMenu instanceof HealthMenu menu)
                 || menu.containerId != menuId
-                || !com.hanmoyun.dghcompat.GroundTreatment.valid(doctor, menu)) return;
+                || !com.hanmoyun.dghcompat.GroundTreatment.valid(doctor, menu)) return "dghcompat.tools.patient";
 
         BodyComponents[] parts = BodyComponents.values();
         if (partIndex < 0
                 || partIndex >= parts.length
-                || !BodyComponents.VISIBLE_BODIES.contains(parts[partIndex])) return;
+                || !BodyComponents.VISIBLE_BODIES.contains(parts[partIndex])) return "dghcompat.tools.patient";
         BodyComponents part = parts[partIndex];
         var patient = Utils.getLivingWithHealth(doctor.serverLevel(), menu.targetEntity);
         if (patient == null
                 || !patient.isAlive()
                 || com.hanmoyun.dghcompat.corpse.Corpses.blocksTreatment(patient)
                 || doctor.distanceToSqr(patient) > MAX_DISTANCE_SQUARED
-                || !HealthCapability.canApplyHealing(doctor)) return;
+                || !HealthCapability.canApplyHealing(doctor)) return "dghcompat.tools.patient";
         if (!TreatmentArms.canOperate(doctor, patient == doctor, part)) {
             doctor.displayClientMessage(
                     Component.translatable("dghcompat.treatment.no_hand"), true);
-            return;
+            return "dghcompat.treatment.no_hand";
         }
 
         boolean fromCursor = !menu.getCarried().isEmpty();
         var stack = fromCursor ? menu.getCarried() : doctor.getMainHandItem();
-        if (stack.isEmpty()) return;
-        if (stack.is(ModTags.MEDICAL_USAGE_BAGS)) {
-            DGH_API.handleBagHealing(stack, doctor, patient, part);
-        } else {
-            DGH_API.useItemOn(stack, doctor, patient, part);
-        }
+        if (stack.isEmpty()) return "dghcompat.tools.patient";
+        var result = stack.is(ModTags.MEDICAL_USAGE_BAGS)
+                ? DGH_API.handleBagHealing(stack, doctor, patient, part)
+                : DGH_API.useItemOn(stack, doctor, patient, part);
         if (fromCursor) menu.setCarried(stack);
         menu.broadcastChanges();
+        return "dghcompat.bed.result." + result.name().toLowerCase(java.util.Locale.ROOT);
     }
 }

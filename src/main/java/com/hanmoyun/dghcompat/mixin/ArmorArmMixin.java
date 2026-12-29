@@ -20,10 +20,11 @@ abstract class ArmorArmMixin {
             at = @At("RETURN"))
     private static Model hideMissingLimbs(Model model, LivingEntity wearer) {
         if (wearer instanceof Player player && model instanceof HumanoidModel<?> armor) {
-            armor.leftArm.visible &= ArmState.visible(player, HumanoidArm.LEFT);
-            armor.rightArm.visible &= ArmState.visible(player, HumanoidArm.RIGHT);
-            armor.leftLeg.visible &= ArmState.visibleLeg(player, HumanoidArm.LEFT);
-            armor.rightLeg.visible &= ArmState.visibleLeg(player, HumanoidArm.RIGHT);
+            int flags = ArmState.current(player);
+            armor.leftArm.visible &= ArmState.visible(flags, HumanoidArm.LEFT);
+            armor.rightArm.visible &= ArmState.visible(flags, HumanoidArm.RIGHT);
+            armor.leftLeg.visible &= ArmState.visibleLeg(flags, HumanoidArm.LEFT);
+            armor.rightLeg.visible &= ArmState.visibleLeg(flags, HumanoidArm.RIGHT);
         }
         return model;
     }

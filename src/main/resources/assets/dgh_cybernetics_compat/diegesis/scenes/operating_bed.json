@@ -1,0 +1,132 @@
+{
+  "camera": {
+    "position": [
+      8,
+      52,
+      26
+    ],
+    "target": [
+      8,
+      11,
+      16
+    ],
+    "fov": 56,
+    "transition": 0.35,
+    "neighbors": {
+      "enabled": false
+    }
+  },
+  "work_plane": 14,
+  "inventory_drawer": {
+    "side": "right",
+    "style": "minimal"
+  },
+  "player": {
+    "animation": false,
+    "self": "body"
+  },
+  "nodes": [
+    {
+      "id": "head",
+      "collider": {
+        "from": [
+          4,
+          7,
+          -2
+        ],
+        "to": [
+          12,
+          13,
+          5.6
+        ]
+      },
+      "takes_items": true,
+      "tooltip": "dghcompat.bed.head"
+    },
+    {
+      "id": "torso",
+      "collider": {
+        "from": [
+          4,
+          7,
+          5.6
+        ],
+        "to": [
+          12,
+          13,
+          17.6
+        ]
+      },
+      "takes_items": true,
+      "tooltip": "dghcompat.bed.torso"
+    },
+    {
+      "id": "left_arm",
+      "collider": {
+        "from": [
+          12,
+          7,
+          5.6
+        ],
+        "to": [
+          16,
+          13,
+          17.6
+        ]
+      },
+      "takes_items": true,
+      "tooltip": "dghcompat.bed.left_arm"
+    },
+    {
+      "id": "right_arm",
+      "collider": {
+        "from": [
+          0,
+          7,
+          5.6
+        ],
+        "to": [
+          4,
+          13,
+          17.6
+        ]
+      },
+      "takes_items": true,
+      "tooltip": "dghcompat.bed.right_arm"
+    },
+    {
+      "id": "left_leg",
+      "collider": {
+        "from": [
+          8,
+          7,
+          17.6
+        ],
+        "to": [
+          12,
+          13,
+          29.6
+        ]
+      },
+      "takes_items": true,
+      "tooltip": "dghcompat.bed.left_leg"
+    },
+    {
+      "id": "right_leg",
+      "collider": {
+        "from": [
+          4,
+          7,
+          17.6
+        ],
+        "to": [
+          8,
+          13,
+          29.6
+        ]
+      },
+      "takes_items": true,
+      "tooltip": "dghcompat.bed.right_leg"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="LGPL-3.0"
+[[mods]]
+modId="bridge_tests"
+version="1"
+displayName="Bridge server checks"

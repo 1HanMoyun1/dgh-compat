@@ -185,7 +185,8 @@ public final class StasisPatients {
         if (!player.canInteractWithEntity(patient, 0) || player.isSpectator() || !patient.isAlive())
             return true;
         if (TreatmentLock.active(patient)) {
-            notify(player, "locked");
+            if (CaseBook.bed(patient) != null && !player.isShiftKeyDown())
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("dghcompat.stasis.locked"), true);
             return true;
         }
         if (wrapRequest) {

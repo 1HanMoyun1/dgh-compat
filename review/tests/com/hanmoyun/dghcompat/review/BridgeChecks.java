@@ -1,5 +1,6 @@
 package com.hanmoyun.dghcompat.review;
 
+import com.hanmoyun.dghcompat.BedInterface;
 import com.hanmoyun.dghcompat.BookPages;
 import com.hanmoyun.dghcompat.CaseBookText;
 
@@ -20,6 +21,10 @@ import java.util.List;
 /** Deterministic regression checks; run with gradlew verifyBridge. */
 public final class BridgeChecks {
     public static void main(String[] args) throws Exception {
+        priority();
+        operatingBed();
+        com.hanmoyun.dghcompat.ReportChecks.run();
+        IntegrationChecks.run();
         pendingStates();
         geometry();
         existingRules();
@@ -28,6 +33,74 @@ public final class BridgeChecks {
         System.out.println(
                 "All bridge checks passed. In-game integration remains a separate validation"
                         + " step.");
+    }
+
+    private static void priority() throws Exception {
+        for (var preference : BedInterface.values()) {
+            require(preference.resolve(false, false) == null, "Expected native DGH");
+            require(preference.resolve(true, false) == BedInterface.CINEMATIC, "Cinematic fallback");
+            require(preference.resolve(false, true) == BedInterface.DIEGESIS, "Diegesis fallback");
+            require(preference.resolve(true, true) == preference, "Dual installation ignored preference");
+        }
+        require(calls("com/lastimp/dgh/compact/clothAPI/ClothConfigScreen", "create",
+                "me/shedaniel/clothconfig2/api/ConfigBuilder", "build") == 1, "Cloth hook changed");
+        var base = java.nio.file.Path.of("src/main/resources/assets/dgh_cybernetics_compat");
+        var json = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                base.resolve("diegesis/scenes/operating_bed.json")));
+        var nodes = json.getAsJsonObject().getAsJsonArray("nodes");
+        var expected = new java.util.HashSet<>(List.of("head", "torso", "left_arm", "right_arm", "left_leg", "right_leg"));
+        for (var element : nodes) {
+            var node = element.getAsJsonObject();
+            require(expected.remove(node.get("id").getAsString()) && node.has("collider")
+                    && node.get("takes_items").getAsBoolean(), "Invalid treatment target " + node);
+        }
+        require(expected.isEmpty(), "Missing bed targets " + expected);
+        for (String lang : List.of("en_us", "zh_cn")) {
+            var strings = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                    base.resolve("lang/" + lang + ".json"))).getAsJsonObject();
+            for (var node : nodes)
+                require(strings.has(node.getAsJsonObject().get("tooltip").getAsString()), "Missing target hint");
+            for (String suffix : List.of("", ".bed", ".tip", ".help"))
+                require(strings.has("dghcompat.priority" + suffix), "Missing " + lang + " priority label");
+        }
+        System.out.println("PASS eight UI combinations, DGH Cloth target, Diegesis scene and bilingual hints");
+    }
+
+    private static void operatingBed() throws Exception {
+        String pkg = "com/hanmoyun/dghcompat/";
+        String scene = pkg + "DiegesisBed";
+        String bed = pkg + "BedInteraction";
+        require(calls("net/minecraft/world/level/block/BedBlock", "useWithoutItem", null, "startSleepInBed") > 0,
+                "Vanilla bed use moved");
+        require(calls(pkg + "PatientTransport", "interact", bed, "openPatient") >= 2
+                        && calls(bed, "openPatient", bed, "begin") == 1
+                        && calls(bed, "open", bed, "begin") == 1,
+                "Patient and block clicks must share the same bed menu");
+        require(calls(scene, "prepare", "com/pockyl/diegesis/impl/client/menu/MenuSession", "claimed") == 1,
+                "Entity clicks must claim the incoming DGH menu");
+        require(calls(scene, "treat", scene, "showNative") == 0
+                        && calls(scene, "onKey", scene, "showNative") == 1
+                        && calls(scene, "treat", pkg + "BedOverlay", "select") == 1,
+                "Only an explicit key should switch from treatment to the native screen");
+        require(calls(pkg + "BedReport", "examine", pkg + "BedReport", "carries") == 2,
+                "Check both scanners independently");
+        var base = java.nio.file.Path.of("src/main/resources/assets/dgh_cybernetics_compat");
+        var config = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                base.resolve("diegesis/scenes/operating_bed.json"))).getAsJsonObject();
+        var camera = config.getAsJsonObject("camera");
+        require(!camera.has("seats") && !camera.has("orbit")
+                        && "body".equals(config.getAsJsonObject("player").get("self").getAsString()),
+                "Both treatments need the same camera and a visible patient");
+        for (String lang : List.of("en_us", "zh_cn")) {
+            var strings = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                    base.resolve("lang/" + lang + ".json"))).getAsJsonObject();
+            for (var result : com.lastimp.dgh.common.capability.healthCore.healingSystem.HealingResult.values())
+                require(strings.has("dghcompat.bed.result." + result.name().toLowerCase(java.util.Locale.ROOT)),
+                        "Missing treatment feedback for " + result);
+            for (String sign : List.of("blood", "dressed", "shape", "skin", "wound", "other"))
+                require(strings.has("dghcompat.bed.sign." + sign), "Missing visual symptom " + sign);
+        }
+        System.out.println("PASS operating bed sleep hook target, menu routing, shared camera, scanner and feedback checks");
     }
 
     private static void pendingStates() {

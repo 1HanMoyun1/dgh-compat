@@ -26,12 +26,13 @@ public class TreatmentPlayerModelMixin {
         if (!(player instanceof Player patient)) return;
         var model = (PlayerModel<?>) (Object) this;
         if (BedPose.bed(patient) == null) {
-            model.leftArm.visible &= ArmState.visible(patient, HumanoidArm.LEFT);
-            model.rightArm.visible &= ArmState.visible(patient, HumanoidArm.RIGHT);
+            int flags = ArmState.current(patient);
+            model.leftArm.visible &= ArmState.visible(flags, HumanoidArm.LEFT);
+            model.rightArm.visible &= ArmState.visible(flags, HumanoidArm.RIGHT);
             model.leftSleeve.visible &= model.leftArm.visible;
             model.rightSleeve.visible &= model.rightArm.visible;
-            model.leftLeg.visible &= ArmState.visibleLeg(patient, HumanoidArm.LEFT);
-            model.rightLeg.visible &= ArmState.visibleLeg(patient, HumanoidArm.RIGHT);
+            model.leftLeg.visible &= ArmState.visibleLeg(flags, HumanoidArm.LEFT);
+            model.rightLeg.visible &= ArmState.visibleLeg(flags, HumanoidArm.RIGHT);
             model.leftPants.visible &= model.leftLeg.visible;
             model.rightPants.visible &= model.rightLeg.visible;
             return;
@@ -63,65 +64,7 @@ public class TreatmentPlayerModelMixin {
         model.rightSleeve.visible = false;
         model.leftArm.visible = false;
         model.leftSleeve.visible = false;
-        if (BedPose.drawingSelf
-                && dev.dyslexic.cinematic.client.Scene.station
-                        instanceof com.hanmoyun.dghcompat.TreatmentScene scene) {
-            var health = scene.patientHealth();
-            model.rightLeg.visible =
-                    health != null
-                            && !health.getComponent(
-                                            com.lastimp.dgh.common.enums.BodyComponents.RIGHT_LEG)
-                                    .abnormal(
-                                            com.lastimp
-                                                    .dgh
-                                                    .common
-                                                    .capability
-                                                    .bodyPart
-                                                    .base
-                                                    .BodyCondition
-                                                    .SURGICAL_AMPUTATION)
-                            && !health.getComponent(
-                                            com.lastimp.dgh.common.enums.BodyComponents.RIGHT_LEG)
-                                    .abnormal(
-                                            com.lastimp
-                                                    .dgh
-                                                    .common
-                                                    .capability
-                                                    .bodyPart
-                                                    .base
-                                                    .BodyCondition
-                                                    .TRAUMATIC_AMPUTATION);
-            model.leftLeg.visible =
-                    health != null
-                            && !health.getComponent(
-                                            com.lastimp.dgh.common.enums.BodyComponents.LEFT_LEG)
-                                    .abnormal(
-                                            com.lastimp
-                                                    .dgh
-                                                    .common
-                                                    .capability
-                                                    .bodyPart
-                                                    .base
-                                                    .BodyCondition
-                                                    .SURGICAL_AMPUTATION)
-                            && !health.getComponent(
-                                            com.lastimp.dgh.common.enums.BodyComponents.LEFT_LEG)
-                                    .abnormal(
-                                            com.lastimp
-                                                    .dgh
-                                                    .common
-                                                    .capability
-                                                    .bodyPart
-                                                    .base
-                                                    .BodyCondition
-                                                    .TRAUMATIC_AMPUTATION);
-            model.rightPants.visible = model.rightLeg.visible;
-            model.leftPants.visible = model.leftLeg.visible;
-            model.rightArm.visible = scene.showBodyArm(true);
-            model.leftArm.visible = scene.showBodyArm(false);
-            model.rightSleeve.visible = model.rightArm.visible;
-            model.leftSleeve.visible = model.leftArm.visible;
-        } else {
+        if (!BedPose.drawingSelf || !com.hanmoyun.dghcompat.SelfBedRender.applyLimbs(model)) {
             com.lastimp.dgh.common.capability.HealthCapability.getAndApply(
                     patient,
                     health -> {

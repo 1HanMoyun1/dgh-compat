@@ -30,11 +30,12 @@ abstract class CombatBodyRenderMixin {
         boolean left = body.leftArm.skipDraw, right = body.rightArm.skipDraw;
         boolean leftSleeve = body.leftSleeve.skipDraw, rightSleeve = body.rightSleeve.skipDraw;
         try {
-            if (!ArmState.visible(player, HumanoidArm.LEFT)) {
+            int flags = ArmState.current(player);
+            if (!ArmState.visible(flags, HumanoidArm.LEFT)) {
                 body.leftArm.skipDraw = true;
                 body.leftSleeve.skipDraw = true;
             }
-            if (!ArmState.visible(player, HumanoidArm.RIGHT)) {
+            if (!ArmState.visible(flags, HumanoidArm.RIGHT)) {
                 body.rightArm.skipDraw = true;
                 body.rightSleeve.skipDraw = true;
             }
